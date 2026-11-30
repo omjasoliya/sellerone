@@ -28,3 +28,6 @@ site/robots.txt
 
 # misc local
 /$SP/
+
+# Google Search Console ownership file (must stay a plain .html file)
+!site/google*.html
