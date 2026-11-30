@@ -1,0 +1,335 @@
+.gbtn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid #d3d9e6;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 14px -10px rgba(15, 23, 42, 0.5);
+  transition:
+    box-shadow 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
+}
+.gbtn:hover {
+  border-color: #a9bbf0;
+  box-shadow: 0 10px 20px -12px rgba(59, 108, 244, 0.6);
+}
+.gbtn:active {
+  transform: scale(0.98);
+}
+body.sg-open {
+  overflow: hidden;
+}
+.sg-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(40, 70, 170, 0.14));
+  -webkit-backdrop-filter: blur(9px) saturate(1.6);
+  backdrop-filter: blur(9px) saturate(1.6);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.sg-modal[hidden] {
+  display: none;
+}
+.sg-modal.on {
+  opacity: 1;
+}
+.sg-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  width: 100%;
+  max-width: 900px;
+  margin: auto;
+  border-radius: 28px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow:
+    0 40px 90px -30px rgba(18, 36, 120, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.65);
+  transform: translateY(16px) scale(0.985);
+  transition: transform 0.25s ease;
+}
+.sg-modal.on .sg-card {
+  transform: none;
+}
+/* left: a photo of a happy seller, with the logo and tagline over it */
+.sg-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 540px;
+  padding: 30px 34px 36px;
+  color: #fff;
+  overflow: hidden;
+  background: #1d3399;
+}
+.sg-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 14%;
+}
+.sg-side::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 44, 150, 0.62) 0%,
+    rgba(24, 44, 150, 0) 26%,
+    rgba(24, 44, 150, 0) 46%,
+    rgba(20, 36, 125, 0.78) 72%,
+    rgba(16, 28, 108, 0.96) 100%
+  );
+  pointer-events: none;
+}
+.sg-side > *:not(.sg-photo) {
+  position: relative;
+  z-index: 2;
+}
+.sg-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  text-shadow: 0 2px 12px rgba(10, 20, 90, 0.45);
+}
+.sg-brand img {
+  filter: brightness(0) invert(1);
+}
+.sg-copy h3 {
+  margin: 0;
+  font-size: 29px;
+  line-height: 1.16;
+  letter-spacing: -0.8px;
+  font-weight: 800;
+  max-width: 340px;
+  text-shadow: 0 2px 16px rgba(8, 16, 80, 0.4);
+}
+.sg-copy p {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.9);
+}
+.sg-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px 8px 9px;
+  border-radius: 999px;
+  background: #fff;
+  color: #1b2440;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 14px 26px -14px rgba(6, 14, 70, 0.65);
+  white-space: nowrap;
+}
+.sg-chip svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #fff;
+}
+.sg-side > .sg-chip {
+  position: absolute;
+}
+.sg-side > .sg-chip.sg-c1 {
+  left: 20px;
+  top: 57%;
+}
+.sg-side > .sg-chip.sg-c2 {
+  right: 20px;
+  top: 33%;
+}
+/* right: sign-in */
+.sg-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  padding: 40px 48px 34px;
+  text-align: center;
+}
+.sg-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f3f5fb;
+  color: #6a7488;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.15s;
+}
+.sg-x svg {
+  display: block;
+  pointer-events: none;
+}
+.sg-x:hover {
+  background: #e6ebf8;
+  color: #1b2440;
+}
+.sg-x:active {
+  transform: scale(0.94);
+}
+.sg-x:focus-visible {
+  outline: 3px solid rgba(59, 108, 244, 0.4);
+  outline-offset: 2px;
+}
+.sg-logo {
+  display: block;
+  align-self: center;
+  height: 76px;
+  width: auto;
+  margin: 0 0 24px;
+}
+.sg-main h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+  color: #0c1030;
+  font-weight: 800;
+}
+.sg-tag {
+  margin: 10px auto 0;
+  max-width: 300px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #5b6477;
+}
+.sg-go {
+  width: 100%;
+  height: 50px;
+  margin-top: 30px;
+  font-size: 16px;
+  border-color: #cfd6e6;
+}
+.sg-fine {
+  margin: 20px auto 0;
+  max-width: 340px;
+  text-wrap: balance;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #8d97ab;
+}
+.sg-fine a {
+  color: #3b6cf4;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 860px) {
+  .sg-card {
+    max-width: 420px;
+    grid-template-columns: 1fr;
+  }
+  .sg-side {
+    display: none;
+  }
+  .sg-main {
+    padding: 30px 26px 26px;
+    text-align: center;
+  }
+  .sg-logo {
+    align-self: center;
+    margin: 0 auto 16px;
+    height: 64px;
+  }
+  .sg-main h2 {
+    font-size: 24px;
+  }
+}
+@media (max-width: 480px) {
+  .sg-modal {
+    padding: 14px;
+  }
+  .sg-main {
+    padding: 26px 20px 22px;
+  }
+  .sg-main h2 {
+    font-size: 22px;
+  }
+  .sg-logo {
+    height: 60px;
+  }
+}
+@media (max-height: 600px) and (max-width: 860px) {
+  .sg-logo {
+    margin-bottom: 10px;
+    height: 50px;
+  }
+}
+@media (max-width: 1000px) and (min-width: 861px) {
+  .sg-side {
+    padding: 26px 22px 28px;
+    min-height: 500px;
+  }
+  .sg-copy h3 {
+    font-size: 25px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-modal,
+  .sg-card {
+    transition: none;
+  }
+}
+.sg-google {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 28px;
+  min-height: 44px;
+}
+.sg-google[hidden],
+.sg-status[hidden] {
+  display: none;
+}
+.sg-status {
+  margin: 28px 0 0;
+  padding: 13px;
+  border-radius: 12px;
+  background: #f5f8ff;
+  color: #3b6cf4;
+  font-size: 15px;
+  font-weight: 600;
+}
+.gbtn[hidden] {
+  display: none;
+}

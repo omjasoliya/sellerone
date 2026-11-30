@@ -1,0 +1,20 @@
+{
+  "name": "sellerone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SellerOne: free tools for Meesho, Flipkart and Amazon sellers",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "python3 build/build.py",
+    "build:dist": "python3 build/build.py && ANALYZER=1 python3 build/make_static.py",
+    "dev": "python3 build/build.py && python3 server/server.py",
+    "format": "prettier --write \"site/*.{js,css}\" \"api/**/*.js\" \"shared/*.js\" \"tests/*.js\" \"docs/*.md\" README.md && black build server",
+    "format:check": "prettier --check \"site/*.{js,css}\" \"api/**/*.js\" \"shared/*.js\" \"tests/*.js\" \"docs/*.md\" README.md && black --check build server",
+    "lint": "node tests/check-syntax.js && python3 -m py_compile build/*.py server/*.py",
+    "test": "node tests/run.js",
+    "test:smoke": "python3 tests/smoke.py"
+  },
+  "devDependencies": {
+    "prettier": "3.10.1"
+  }
+}
