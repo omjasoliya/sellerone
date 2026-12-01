@@ -1109,3 +1109,162 @@
 .ap-hero {
   z-index: 20;
 }
+
+/* ---------- phone: every result is its own card ---------- */
+.ap-sortm {
+  display: none;
+}
+@media (max-width: 760px) {
+  .ap-sortm {
+    display: block;
+    flex: 1 1 100%;
+    order: 1;
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .ap tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ap tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.45);
+  }
+  .ap tbody tr:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .ap tbody tr::after {
+    content: '';
+    order: 5;
+    flex-basis: 100%;
+    height: 0;
+  }
+  /* rank badge + product name on the first line */
+  .ap .ci {
+    display: grid;
+    order: 0;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--soft);
+    color: var(--blue-d);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .ap td.pt {
+    order: 1;
+    flex: 1 1 calc(100% - 40px);
+    min-width: 0;
+    margin: 0;
+  }
+  .ap td.nil {
+    display: none;
+  }
+  .ap td.pt a {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 15.5px;
+    line-height: 1.35;
+    font-weight: 600;
+    white-space: normal;
+  }
+  /* price line */
+  .ap td[data-l='Price'] {
+    order: 2;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.4px;
+  }
+  .ap td[data-l='MRP'] {
+    order: 3;
+    color: #8d97ab;
+    text-decoration: line-through;
+    font-size: 14px;
+  }
+  .ap td[data-l='Off'] {
+    order: 4;
+  }
+  .ap td[data-l='Price']::before,
+  .ap td[data-l='MRP']::before,
+  .ap td[data-l='Off']::before {
+    content: none;
+  }
+  .ap td:last-child:not(.empty) {
+    order: 4;
+    margin-left: auto;
+  }
+  /* rating + reviews line, separated by a thin rule */
+  .ap td[data-l='Rating'],
+  .ap td[data-l='Reviews'],
+  .ap td[data-l='Ratings'] {
+    order: 6;
+    font-size: 14px;
+  }
+  .ap td[data-l='Rating'] {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--soft);
+    font-weight: 700;
+  }
+  .ap td[data-l='Rating']::before {
+    content: none;
+  }
+  .ap td[data-l='Reviews']::before,
+  .ap td[data-l='Ratings']::before {
+    content: none;
+  }
+  .ap td[data-l='Reviews']::after {
+    content: 'reviews';
+    margin-left: 0.3em;
+    color: var(--muted);
+  }
+  .ap td[data-l='Ratings']::after {
+    content: 'ratings';
+    margin-left: 0.3em;
+    color: var(--muted);
+  }
+  /* where it came from */
+  .ap td.cq,
+  .ap td.cs {
+    order: 7;
+    padding: 3px 10px;
+    border-radius: 8px;
+    background: #f3f5fa;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .ap td.cq::before,
+  .ap td.cs::before {
+    font-size: 11px;
+  }
+  .ap td.cq {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ap tbody tr:has(td.empty) {
+    display: block;
+    text-align: center;
+    padding: 28px 16px;
+  }
+}

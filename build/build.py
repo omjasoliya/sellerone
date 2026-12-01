@@ -1,110 +1,179 @@
 #!/usr/bin/env python3
 """Generates the SellerOne static site (all pages share header/footer). Run: python3 build.py"""
+
 import os, itertools
 import re as _re
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "site")      # pages, app.js, sitemap.xml and robots.txt are generated into site/ next to the hand-written assets
+OUT = os.path.join(
+    ROOT, "site"
+)  # pages, app.js, sitemap.xml and robots.txt are generated into site/ next to the hand-written assets
 
 # ---------------------------------------------------------------- illustrations
 _uid = itertools.count()
-def person(skin="#e8b896", hair="#2b2118", shirt="#3b6cf4", bg1="#dfe7ff", bg2="#a9bdf5", beard=False, hl=False, glasses=False, headset=False):
+
+
+def person(
+    skin="#e8b896",
+    hair="#2b2118",
+    shirt="#3b6cf4",
+    bg1="#dfe7ff",
+    bg2="#a9bdf5",
+    beard=False,
+    hl=False,
+    glasses=False,
+    headset=False,
+):
     n = next(_uid)
     b = f'<path d="M72 118q0 14-8 22h40q-8-8-8-22z" fill="{hair}" opacity=".35"/>' if beard else ""
-    h = f'<path d="M64 84q-4-34 28-34t28 34q-6-14-28-14t-28 14z" fill="{hair}"/>' if not hl else f'<path d="M62 90q-6-44 30-44t30 44q-4-18-30-18t-30 18z" fill="{hair}"/><path d="M62 90q-2 30 6 46-12-14-6-46zM122 90q2 30-6 46 12-14 6-46z" fill="{hair}"/>'
-    g = '<g fill="none" stroke="#222" stroke-width="2.5"><circle cx="80" cy="96" r="9"/><circle cx="104" cy="96" r="9"/><path d="M89 96h6"/></g>' if glasses else ""
-    hs = '<path d="M64 96q-4-40 28-40t28 40" fill="none" stroke="#1b1b1b" stroke-width="4"/><rect x="58" y="92" width="9" height="18" rx="4" fill="#1b1b1b"/><rect x="117" y="92" width="9" height="18" rx="4" fill="#1b1b1b"/><path d="M62 108q4 20 22 22" fill="none" stroke="#1b1b1b" stroke-width="3"/>' if headset else ""
-    return f'''<svg viewBox="0 0 184 184" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="pg{n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{bg1}"/><stop offset="1" stop-color="{bg2}"/></linearGradient></defs>
+    h = (
+        f'<path d="M64 84q-4-34 28-34t28 34q-6-14-28-14t-28 14z" fill="{hair}"/>'
+        if not hl
+        else f'<path d="M62 90q-6-44 30-44t30 44q-4-18-30-18t-30 18z" fill="{hair}"/><path d="M62 90q-2 30 6 46-12-14-6-46zM122 90q2 30-6 46 12-14 6-46z" fill="{hair}"/>'
+    )
+    g = (
+        '<g fill="none" stroke="#222" stroke-width="2.5"><circle cx="80" cy="96" r="9"/><circle cx="104" cy="96" r="9"/><path d="M89 96h6"/></g>'
+        if glasses
+        else ""
+    )
+    hs = (
+        '<path d="M64 96q-4-40 28-40t28 40" fill="none" stroke="#1b1b1b" stroke-width="4"/><rect x="58" y="92" width="9" height="18" rx="4" fill="#1b1b1b"/><rect x="117" y="92" width="9" height="18" rx="4" fill="#1b1b1b"/><path d="M62 108q4 20 22 22" fill="none" stroke="#1b1b1b" stroke-width="3"/>'
+        if headset
+        else ""
+    )
+    return f"""<svg viewBox="0 0 184 184" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="pg{n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{bg1}"/><stop offset="1" stop-color="{bg2}"/></linearGradient></defs>
 <rect width="184" height="184" fill="url(#pg{n})"/><path d="M20 190q4-52 72-52t72 52z" fill="{shirt}"/><path d="M78 138l14 18 14-18z" fill="{skin}"/><rect x="82" y="114" width="20" height="26" fill="{skin}"/>
-<ellipse cx="92" cy="96" rx="29" ry="34" fill="{skin}"/>{h}{b}{g}{hs}<circle cx="81" cy="98" r="2.4" fill="#222"/><circle cx="103" cy="98" r="2.4" fill="#222"/><path d="M84 116q8 6 16 0" fill="none" stroke="#7a3b2e" stroke-width="2.6" stroke-linecap="round"/></svg>'''
+<ellipse cx="92" cy="96" rx="29" ry="34" fill="{skin}"/>{h}{b}{g}{hs}<circle cx="81" cy="98" r="2.4" fill="#222"/><circle cx="103" cy="98" r="2.4" fill="#222"/><path d="M84 116q8 6 16 0" fill="none" stroke="#7a3b2e" stroke-width="2.6" stroke-linecap="round"/></svg>"""
+
 
 PEOPLE = [
-  dict(skin="#e9bd9a", hair="#2a1d14", shirt="#e5b873", bg1="#e7edff", bg2="#b9c9f7", beard=True, headset=True),
-  dict(skin="#f1c7a8", hair="#6a3d20", shirt="#2f3b57", bg1="#efe6ff", bg2="#c7b8f2", hl=True),
-  dict(skin="#c68b64", hair="#161212", shirt="#3b6cf4", bg1="#e0f0ff", bg2="#a8cdf2", glasses=True),
-  dict(skin="#f0c3a3", hair="#d6a24f", shirt="#e0527a", bg1="#fff0e5", bg2="#f5c7a8", hl=True),
-  dict(skin="#8d5a3c", hair="#101010", shirt="#1d8a6a", bg1="#e1f5ee", bg2="#a8dcc8", beard=True),
-  dict(skin="#e3b08c", hair="#3a2a20", shirt="#f08a3c", bg1="#fff3df", bg2="#f3d09b"),
-  dict(skin="#f3cdb3", hair="#8c4a2a", shirt="#7a5af0", bg1="#ece8ff", bg2="#c3b9f4", hl=True, glasses=True),
-  dict(skin="#b97b55", hair="#1a1410", shirt="#303a52", bg1="#e6ecf6", bg2="#b6c3dc", beard=True),
+    dict(skin="#e9bd9a", hair="#2a1d14", shirt="#e5b873", bg1="#e7edff", bg2="#b9c9f7", beard=True, headset=True),
+    dict(skin="#f1c7a8", hair="#6a3d20", shirt="#2f3b57", bg1="#efe6ff", bg2="#c7b8f2", hl=True),
+    dict(skin="#c68b64", hair="#161212", shirt="#3b6cf4", bg1="#e0f0ff", bg2="#a8cdf2", glasses=True),
+    dict(skin="#f0c3a3", hair="#d6a24f", shirt="#e0527a", bg1="#fff0e5", bg2="#f5c7a8", hl=True),
+    dict(skin="#8d5a3c", hair="#101010", shirt="#1d8a6a", bg1="#e1f5ee", bg2="#a8dcc8", beard=True),
+    dict(skin="#e3b08c", hair="#3a2a20", shirt="#f08a3c", bg1="#fff3df", bg2="#f3d09b"),
+    dict(skin="#f3cdb3", hair="#8c4a2a", shirt="#7a5af0", bg1="#ece8ff", bg2="#c3b9f4", hl=True, glasses=True),
+    dict(skin="#b97b55", hair="#1a1410", shirt="#303a52", bg1="#e6ecf6", bg2="#b6c3dc", beard=True),
 ]
-def av(i): return person(**PEOPLE[i % len(PEOPLE)])
+
+
+def av(i):
+    return person(**PEOPLE[i % len(PEOPLE)])
+
 
 def icon(name, s=24):
     p = {
-     "chat": '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-     "cut": '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
-     "truck": '<path d="M1 6h13v10H1zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
-     "sort": '<path d="M4 6h10M4 12h7M4 18h4M17 5v14M17 19l-3-3M17 19l3-3"/>',
-     "search": '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
-     "cal": '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',
-     "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-     "link": '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>',
-     "video": '<rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l6-3v10l-6-3"/>',
-     "bell": '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4"/>',
-     "users": '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6"/>',
-     "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
-     "zap": '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
-     "shield": '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
-     "chart": '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-     "mail": '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 7l9 6 9-6"/>',
-     "arrow": '<path d="M7 17L17 7M8 7h9v9"/>',
-     "edit": '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
-     "upload": '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+        "chat": '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+        "cut": '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
+        "truck": '<path d="M1 6h13v10H1zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+        "sort": '<path d="M4 6h10M4 12h7M4 18h4M17 5v14M17 19l-3-3M17 19l3-3"/>',
+        "search": '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+        "cal": '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+        "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        "link": '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>',
+        "video": '<rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l6-3v10l-6-3"/>',
+        "bell": '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4"/>',
+        "users": '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6"/>',
+        "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+        "zap": '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+        "shield": '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+        "chart": '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+        "mail": '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 7l9 6 9-6"/>',
+        "arrow": '<path d="M7 17L17 7M8 7h9v9"/>',
+        "edit": '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+        "upload": '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
     }[name]
     return f'<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{p}</svg>'
 
+
 LOGO_MARK = '<svg width="22" height="22" viewBox="0 0 22 22" fill="#fff"><rect x="8" y="1.5" width="6" height="6" rx="1.4" transform="rotate(45 11 4.5)"/><rect x="1.5" y="8" width="6" height="6" rx="1.4" transform="rotate(45 4.5 11)"/><rect x="14.5" y="8" width="6" height="6" rx="1.4" transform="rotate(45 17.5 11)"/><rect x="8" y="14.5" width="6" height="6" rx="1.4" transform="rotate(45 11 17.5)"/></svg>'
 
-CLOUDS = '''<div class="clouds"><svg viewBox="0 0 1440 340" preserveAspectRatio="none"><defs><filter id="bl"><feGaussianBlur stdDeviation="9"/></filter><linearGradient id="fadeW" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+CLOUDS = """<div class="clouds"><svg viewBox="0 0 1440 340" preserveAspectRatio="none"><defs><filter id="bl"><feGaussianBlur stdDeviation="9"/></filter><linearGradient id="fadeW" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
 <g filter="url(#bl)" fill="#fff"><ellipse cx="90" cy="250" rx="190" ry="90"/><ellipse cx="300" cy="215" rx="170" ry="95" fill="#f3f6ff"/><ellipse cx="520" cy="260" rx="210" ry="90"/><ellipse cx="760" cy="220" rx="190" ry="100" fill="#f1f5ff"/><ellipse cx="990" cy="262" rx="200" ry="90"/><ellipse cx="1200" cy="215" rx="190" ry="100" fill="#f4f7ff"/><ellipse cx="1400" cy="255" rx="190" ry="90"/><rect x="0" y="270" width="1440" height="90"/></g>
-<rect width="1440" height="340" fill="url(#fadeW)"/></svg></div>'''
+<rect width="1440" height="340" fill="url(#fadeW)"/></svg></div>"""
 
-NAV = [("Home","index.html"),("Labels","labels.html"),("Profit","meesho-profit-calculator.html"),("Track","courier-tracking.html"),("Assistant","assistant.html"),("Analyzer","app.html"),("Blog","blog.html")]
+NAV = [
+    ("Home", "index.html"),
+    ("Labels", "labels.html"),
+    ("Profit", "meesho-profit-calculator.html"),
+    ("Track", "courier-tracking.html"),
+    ("Assistant", "assistant.html"),
+    ("Analyzer", "app.html"),
+    ("Blog", "blog.html"),
+]
+
 
 def header(active, body):
-    links = "".join(f'<li><a href="{h}" class="{"on" if h==active else ""}">{t}</a></li>' for t,h in NAV)
-    return f'''<div class="shell"><header class="hero short">
+    links = "".join(f'<li><a href="{h}" class="{"on" if h==active else ""}">{t}</a></li>' for t, h in NAV)
+    return f"""<div class="shell"><header class="hero short">
 <nav class="nav"><a class="logo" href="index.html" aria-label="SellerOne home"><img src="logo.svg" alt="SellerOne" width="185" height="44"></a><ul id="menu">{links}<li class="menu-cta"><a class="btn" href="labels.html">Open Label Tools</a></li></ul><a class="btn sm" href="labels.html">Open Label Tools</a><button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu" id="burger" type="button"><span></span><span></span><span></span></button></nav>
-{body}{CLOUDS}</header></div>'''
+{body}{CLOUDS}</header></div>"""
+
 
 def header_app(active):
     """A slim top bar (same menu) for app-like pages such as the assistant: no marketing banner."""
-    nav = _re.search(r'<nav class="nav">.*?</nav>', header(active, ''), _re.S).group(0)
+    nav = _re.search(r'<nav class="nav">.*?</nav>', header(active, ""), _re.S).group(0)
     return f'<header class="appbar">{nav}</header>'
 
+
 def footer():
-    col = lambda t, items: f'<div><h5>{t}</h5><ul>' + "".join(f'<li><a href="{h}">{x}</a></li>' for x,h in items) + '</ul></div>'
-    return f'''<footer><div class="wrap"><div class="f-grid">
+    col = (
+        lambda t, items: f"<div><h5>{t}</h5><ul>"
+        + "".join(f'<li><a href="{h}">{x}</a></li>' for x, h in items)
+        + "</ul></div>"
+    )
+    return f"""<footer><div class="wrap"><div class="f-grid">
 <div class="f-brand"><a class="logo" href="index.html" aria-label="SellerOne home"><img src="logo.svg" alt="SellerOne" width="160" height="38"></a><p>Free label cropper and sorting tools for online sellers. Crop shipping label PDFs, sort Meesho labels by courier and SKU, and compare competitor prices.</p></div>
 {col("Tools",[("Label Cropper","labels.html"),("Pickup Sorting","labels.html"),("SKU Sorting","labels.html"),("Profit Calculator","meesho-profit-calculator.html"),("Courier Tracking","courier-tracking.html"),("AI Assistant","assistant.html"),("Analyzer","app.html")])}
 {col("Label crop",[("Meesho label crop","meesho-label-crop.html"),("Flipkart label crop","flipkart-label-crop.html"),("Amazon label crop","amazon-label-crop.html"),("Label cropper","label-cropper.html")])}
 {col("Learn",[("Blog","blog.html"),("How it works","index.html#how"),("Questions","index.html#faq"),("About","about.html")])}
 {col("Legal",[("Contact","contact.html"),("Privacy Policy","privacy.html"),("Terms of Service","terms.html"),("Disclaimer","disclaimer.html"),("Credits","credits.html")])}
-</div><div class="copy"><span>&copy; 2026 SellerOne</span><span>Not affiliated with Meesho, Flipkart, Amazon or any courier company.</span></div></div></footer>'''
+</div><div class="copy"><span>&copy; 2026 SellerOne</span><span>Not affiliated with Meesho, Flipkart, Amazon or any courier company.</span></div></div></footer>"""
+
 
 import json as _json, re as _re
+
 SITE_URL = os.environ.get("SITE_URL", "https://sellerone.vercel.app").rstrip("/")
 OG_IMAGE = SITE_URL + "/og-image.png"
 DEFAULT_DESC = "SellerOne: free label cropper and sorting tools for Meesho, Flipkart and Amazon sellers. Crop shipping label PDFs, sort by courier and SKU."
-SITEMAP = []          # (path, priority) collected for sitemap.xml
-def strip_tags(t): return _re.sub(r"\s+", " ", _re.sub(r"<[^>]+>", "", t)).strip()
-def esc_attr(t): return strip_tags(t).replace('&amp;','&').replace('&','&amp;').replace('"','&quot;')
+SITEMAP = []  # (path, priority) collected for sitemap.xml
+
+
+def strip_tags(t):
+    return _re.sub(r"\s+", " ", _re.sub(r"<[^>]+>", "", t)).strip()
+
+
+def esc_attr(t):
+    return strip_tags(t).replace("&amp;", "&").replace("&", "&amp;").replace('"', "&quot;")
+
+
 def pretty(d):
-    y,m,dd=d.split("-"); return f"{int(dd)} {['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][int(m)-1]} {y}"
-def url_for(fname): return SITE_URL + ("/" if fname == "index.html" else "/" + fname[:-5])
+    y, m, dd = d.split("-")
+    return f"{int(dd)} {['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][int(m)-1]} {y}"
+
+
+def url_for(fname):
+    return SITE_URL + ("/" if fname == "index.html" else "/" + fname[:-5])
+
 
 AI_FAB = '<a class="ai-fab" href="assistant.html" aria-label="Ask the SellerOne AI assistant"><span class="halo" aria-hidden="true"></span><span class="core"><img src="logo-mark.svg" width="38" height="38" alt=""></span><span class="tip">Ask SellerOne AI</span></a>'
 
-def page(fname, title, active, hero, main, extra_head='', extra_body='', seo=None):
+
+def page(fname, title, active, hero, main, extra_head="", extra_body="", seo=None):
     seo = seo or {}
     full_title = seo.get("title") or f"{title} – SellerOne"
     desc = seo.get("desc") or DEFAULT_DESC
     canon = url_for(fname)
     ld = seo.get("ld") or []
-    ldhtml = "".join('<script type="application/ld+json">' + _json.dumps(x, ensure_ascii=False, separators=(",", ":")) + '</script>' for x in ld)
+    ldhtml = "".join(
+        '<script type="application/ld+json">' + _json.dumps(x, ensure_ascii=False, separators=(",", ":")) + "</script>"
+        for x in ld
+    )
     robots = "noindex,follow" if seo.get("noindex") else "index,follow,max-image-preview:large"
-    if not seo.get("noindex"): SITEMAP.append((fname, seo.get("priority", "0.6")))
-    html = f'''<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    if not seo.get("noindex"):
+        SITEMAP.append((fname, seo.get("priority", "0.6")))
+    html = f"""<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc_attr(full_title)}</title><meta name="description" content="{esc_attr(desc)}">
 <meta name="robots" content="{robots}"><link rel="canonical" href="{canon}"><meta name="theme-color" content="#3b6cf4">
 <meta property="og:type" content="{seo.get("og_type", "website")}"><meta property="og:site_name" content="SellerOne"><meta property="og:title" content="{esc_attr(full_title)}"><meta property="og:description" content="{esc_attr(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{OG_IMAGE}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_IN">
@@ -113,107 +182,275 @@ def page(fname, title, active, hero, main, extra_head='', extra_body='', seo=Non
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">{extra_head}{ldhtml}</head><body>
-{header_app(active) if seo.get('appbar') else header(active, hero)}{main}{footer()}{'' if seo.get('appbar') else AI_FAB}<script src="app.js"></script>{extra_body}</body></html>'''
+{header_app(active) if seo.get('appbar') else header(active, hero)}{main}{footer()}{'' if seo.get('appbar') else AI_FAB}<script src="app.js"></script>{extra_body}</body></html>"""
     open(os.path.join(OUT, fname), "w").write(html)
+
 
 def page_hero(tag, h1, p, cta="Get Started Free", href="pricing.html"):
     return f'<div class="page-hero"><span class="tag">{tag}</span><h1>{h1}</h1><p>{p}</p><a class="btn" href="{href}">{cta}</a></div>'
 
+
 # ---------------------------------------------------------------- shared sections
 def trusted():
-    L = [('<circle cx="20" cy="20" r="17" fill="#d4d6dc"/>','Logoipsum'),
-         ('<g stroke="#222" stroke-width="4" stroke-linecap="round"><path d="M20 3v8M20 29v8M3 20h8M29 20h8M8 8l5.500 5.500M26.500 26.500L32 32M32 8l-5.500 5.500M13.500 26.500L8 32"/></g>','Logoipsum'),
-         ('<circle cx="20" cy="20" r="19" fill="#222"/><path d="M23 8L12 22h7l-2 10 11-14h-7z" fill="#fff"/>','Logoipsum'),
-         ('<g fill="#222"><path d="M3 12c10-8 24 8 34 0v5C27 25 13 9 3 17zM3 23c10-8 24 8 34 0v5C27 36 13 20 3 28z"/></g>','Logoipsum')]
-    return '<section class="trusted"><div class="wrap"><h3>Trusted By 14K Companies Worldwide</h3><div class="logos">' + "".join(f'<span><svg viewBox="0 0 40 40">{s}</svg>{t}</span>' for s,t in L) + '</div></div></section>'
+    L = [
+        ('<circle cx="20" cy="20" r="17" fill="#d4d6dc"/>', "Logoipsum"),
+        (
+            '<g stroke="#222" stroke-width="4" stroke-linecap="round"><path d="M20 3v8M20 29v8M3 20h8M29 20h8M8 8l5.500 5.500M26.500 26.500L32 32M32 8l-5.500 5.500M13.500 26.500L8 32"/></g>',
+            "Logoipsum",
+        ),
+        (
+            '<circle cx="20" cy="20" r="19" fill="#222"/><path d="M23 8L12 22h7l-2 10 11-14h-7z" fill="#fff"/>',
+            "Logoipsum",
+        ),
+        (
+            '<g fill="#222"><path d="M3 12c10-8 24 8 34 0v5C27 25 13 9 3 17zM3 23c10-8 24 8 34 0v5C27 36 13 20 3 28z"/></g>',
+            "Logoipsum",
+        ),
+    ]
+    return (
+        '<section class="trusted"><div class="wrap"><h3>Trusted By 14K Companies Worldwide</h3><div class="logos">'
+        + "".join(f'<span><svg viewBox="0 0 40 40">{s}</svg>{t}</span>' for s, t in L)
+        + "</div></div></section>"
+    )
+
 
 def schedule():
-    items = [("link","Connect Your Calendars",""),
-             ("clock","Add Your Availability","From advanced prospected targeting and AI powered personalization then strategic"),
-             ("video","Connect Conferences Tool",""),
-             ("globe","Share Your Schedule Link","")]
-    acc = "".join(f'<div class="it{" on" if i==1 else ""}"><span class="ic">{icon(ic)}</span><span class="tx">{t}<small>{d}</small></span></div>' for i,(ic,t,d) in enumerate(items))
-    cal = "".join(f'<i{" class=s" if d==9 else ""}>{d}</i>' for d in range(1,29))
-    mock = f'''<div class="mock"><div class="m m-b"></div>
+    items = [
+        ("link", "Connect Your Calendars", ""),
+        (
+            "clock",
+            "Add Your Availability",
+            "From advanced prospected targeting and AI powered personalization then strategic",
+        ),
+        ("video", "Connect Conferences Tool", ""),
+        ("globe", "Share Your Schedule Link", ""),
+    ]
+    acc = "".join(
+        f'<div class="it{" on" if i==1 else ""}"><span class="ic">{icon(ic)}</span><span class="tx">{t}<small>{d}</small></span></div>'
+        for i, (ic, t, d) in enumerate(items)
+    )
+    cal = "".join(f'<i{" class=s" if d==9 else ""}>{d}</i>' for d in range(1, 29))
+    mock = f"""<div class="mock"><div class="m m-b"></div>
 <div class="m m-a"><h6>Enter Your Email</h6><div class="f">Your email</div><div class="f">Full name</div><div class="nx">Next</div></div>
-<div class="m m-c"><h6>Choose Time</h6><div class="tl"><i>10:00</i><i>10:30</i><i>11:00</i><i>11:30</i><i>12:00</i><i>12:30</i></div><div class="cal7">{cal}</div><div class="nx">Next</div></div></div>'''
+<div class="m m-c"><h6>Choose Time</h6><div class="tl"><i>10:00</i><i>10:30</i><i>11:00</i><i>11:30</i><i>12:00</i><i>12:30</i></div><div class="cal7">{cal}</div><div class="nx">Next</div></div></div>"""
     global SCHED_GRID
     SCHED_GRID = f'<div class="sched-grid reveal"><div class="acc">{acc}</div>{mock}</div>'
-    return f'''<section class="sec" style="padding-bottom:0"><div class="wrap center reveal"><span class="tag">Quickly Schedule, Easily Track</span><h2 class="h2">Schedule Smarter Work Better</h2></div>
+    return f"""<section class="sec" style="padding-bottom:0"><div class="wrap center reveal"><span class="tag">Quickly Schedule, Easily Track</span><h2 class="h2">Schedule Smarter Work Better</h2></div>
 <div class="wrap">{SCHED_GRID}</div>
-<div class="sky"><div class="soc" style="left:calc(50% - 560px)"></div><div class="soc" style="right:calc(50% - 560px);background:#0a66c2"></div>{CLOUDS}</div></section>'''
+<div class="sky"><div class="soc" style="left:calc(50% - 560px)"></div><div class="soc" style="right:calc(50% - 560px);background:#0a66c2"></div>{CLOUDS}</div></section>"""
+
 
 QUOTES = [
- ("I manage clients across different time zones, and this software has been a lifesaver. The automatic time zone adjustment ensures no confusion.","Roxane Barrionuevo","Echale Ganas",0),
- ("The seamless integration with Google Calendar and Zoom is fantastic. I can schedule meetings in seconds, and reminders keep everyone on track.","Jared Aquilina","Local Guide Lv2",2),
- ("Our whole team uses this and productivity has skyrocketed. No more missed meetings or double bookings across departments.","Ike Bams","Owner, Bluebolt",4),
- ("It is so clean and intuitive. Even my clients find it easy to use. It truly changed how I plan my week.","Maya Chen","Founder, Nimbus",1),
- ("The reminders alone are worth it. I never miss a meeting anymore, and my clients appreciate the professionalism it adds to our process.","Eric Dodoo-Amoo","Owner, Odash Company",7),
- ("We used to spend hours trying to coordinate team calls. Now everyone's availability is visible and scheduling takes seconds. It's a game changer.","Adam Vagely","Sole Consulting",5),
- ("As a freelancer, this tool saves me hours every single week and helps me lock in clients faster than ever before.","Miro Hess","Owner, Hess Studio",3),
- ("Onboarding took ten minutes. Our support team now books customer calls straight from the help center with zero friction.","Priya Nair","Head of Support, Loop",6),
+    (
+        "I manage clients across different time zones, and this software has been a lifesaver. The automatic time zone adjustment ensures no confusion.",
+        "Roxane Barrionuevo",
+        "Echale Ganas",
+        0,
+    ),
+    (
+        "The seamless integration with Google Calendar and Zoom is fantastic. I can schedule meetings in seconds, and reminders keep everyone on track.",
+        "Jared Aquilina",
+        "Local Guide Lv2",
+        2,
+    ),
+    (
+        "Our whole team uses this and productivity has skyrocketed. No more missed meetings or double bookings across departments.",
+        "Ike Bams",
+        "Owner, Bluebolt",
+        4,
+    ),
+    (
+        "It is so clean and intuitive. Even my clients find it easy to use. It truly changed how I plan my week.",
+        "Maya Chen",
+        "Founder, Nimbus",
+        1,
+    ),
+    (
+        "The reminders alone are worth it. I never miss a meeting anymore, and my clients appreciate the professionalism it adds to our process.",
+        "Eric Dodoo-Amoo",
+        "Owner, Odash Company",
+        7,
+    ),
+    (
+        "We used to spend hours trying to coordinate team calls. Now everyone's availability is visible and scheduling takes seconds. It's a game changer.",
+        "Adam Vagely",
+        "Sole Consulting",
+        5,
+    ),
+    (
+        "As a freelancer, this tool saves me hours every single week and helps me lock in clients faster than ever before.",
+        "Miro Hess",
+        "Owner, Hess Studio",
+        3,
+    ),
+    (
+        "Onboarding took ten minutes. Our support team now books customer calls straight from the help center with zero friction.",
+        "Priya Nair",
+        "Head of Support, Loop",
+        6,
+    ),
 ]
+
+
 def testimonials(head=True):
-    def card(q,n,r,i): return f'<div class="t"><div class="st">★★★★★</div><p>“{q}”</p><div class="by"><span class="av">{av(i)}</span><div><b>{n}</b><small>{r}</small></div></div><span class="q">”</span></div>'
-    a = "".join(card(*q) for q in QUOTES[:4]); b = "".join(card(*q) for q in QUOTES[4:])
-    return f'''<section class="testi"><div class="wrap center reveal"><span class="tag">Feedback From Our Community</span><h2 class="h2">Join Thousands Of Satisfied Users</h2></div>
-<div class="mq reveal"><div class="track">{a*2}</div><div class="track rev">{b*2}</div></div></section>'''
+    def card(q, n, r, i):
+        return f'<div class="t"><div class="st">★★★★★</div><p>“{q}”</p><div class="by"><span class="av">{av(i)}</span><div><b>{n}</b><small>{r}</small></div></div><span class="q">”</span></div>'
+
+    a = "".join(card(*q) for q in QUOTES[:4])
+    b = "".join(card(*q) for q in QUOTES[4:])
+    return f"""<section class="testi"><div class="wrap center reveal"><span class="tag">Feedback From Our Community</span><h2 class="h2">Join Thousands Of Satisfied Users</h2></div>
+<div class="mq reveal"><div class="track">{a*2}</div><div class="track rev">{b*2}</div></div></section>"""
+
 
 def thumb(kind):
-    pal = {0:("#f3f5fb","#3b6cf4"),1:("#f0ecff","#7152e8"),2:("#e8ebf3","#1f2937")}[kind % 3]
-    bars = "".join(f'<rect x="{150+ (i%7)*26}" y="{58+(i//7)*22}" width="18" height="14" rx="3" fill="{pal[1]}" opacity="{.18 if i not in (9,16) else 1}"/>' for i in range(21))
-    return f'''<svg viewBox="0 0 380 220" preserveAspectRatio="xMidYMid slice"><rect width="380" height="220" fill="{pal[0]}"/>
+    pal = {0: ("#f3f5fb", "#3b6cf4"), 1: ("#f0ecff", "#7152e8"), 2: ("#e8ebf3", "#1f2937")}[kind % 3]
+    bars = "".join(
+        f'<rect x="{150+ (i%7)*26}" y="{58+(i//7)*22}" width="18" height="14" rx="3" fill="{pal[1]}" opacity="{.18 if i not in (9,16) else 1}"/>'
+        for i in range(21)
+    )
+    return f"""<svg viewBox="0 0 380 220" preserveAspectRatio="xMidYMid slice"><rect width="380" height="220" fill="{pal[0]}"/>
 <rect x="30" y="26" width="320" height="168" rx="12" fill="#fff" stroke="#e1e6f4"/><rect x="30" y="26" width="110" height="168" rx="12" fill="{pal[1]}" opacity=".08"/>
 <rect x="46" y="44" width="60" height="8" rx="4" fill="{pal[1]}"/><rect x="46" y="66" width="78" height="6" rx="3" fill="#cfd6ea"/><rect x="46" y="82" width="64" height="6" rx="3" fill="#cfd6ea"/><rect x="46" y="98" width="72" height="6" rx="3" fill="#cfd6ea"/>
-<rect x="150" y="40" width="120" height="8" rx="4" fill="#222" opacity=".75"/>{bars}<rect x="260" y="150" width="70" height="26" rx="7" fill="{pal[1]}"/></svg>'''
+<rect x="150" y="40" width="120" height="8" rx="4" fill="#222" opacity=".75"/>{bars}<rect x="260" y="150" width="70" height="26" rx="7" fill="{pal[1]}"/></svg>"""
 
-POSTS = [("Calendar Management","The Future of Online Meetings: What Professionals Should Expect in 2025"),
-         ("Workflow Optimization","The Power of Integrations: Connect Your Calendar with Zoom, Slack &amp; More"),
-         ("Task Management","The Psychology of Time Management: Why We Struggle and How To Fix It"),
-         ("Productivity","10 Scheduling Habits of Highly Effective Remote Teams"),
-         ("Product Updates","Introducing Team Availability: Find the Perfect Slot in One Click"),
-         ("Guides","A Complete Guide to Time Zones for Global Teams")]
-def post(i,p): return f'<a class="post" href="#"><div class="thumb">{thumb(i)}</div><span class="cat">{p[0]}</span><h4>{p[1]}</h4><span class="rm">Read More {icon("arrow",16)}</span></a>'
+
+POSTS = [
+    ("Calendar Management", "The Future of Online Meetings: What Professionals Should Expect in 2025"),
+    ("Workflow Optimization", "The Power of Integrations: Connect Your Calendar with Zoom, Slack &amp; More"),
+    ("Task Management", "The Psychology of Time Management: Why We Struggle and How To Fix It"),
+    ("Productivity", "10 Scheduling Habits of Highly Effective Remote Teams"),
+    ("Product Updates", "Introducing Team Availability: Find the Perfect Slot in One Click"),
+    ("Guides", "A Complete Guide to Time Zones for Global Teams"),
+]
+
+
+def post(i, p):
+    return f'<a class="post" href="#"><div class="thumb">{thumb(i)}</div><span class="cat">{p[0]}</span><h4>{p[1]}</h4><span class="rm">Read More {icon("arrow",16)}</span></a>'
+
+
 def blog(n=3):
-    return f'''<section class="blog"><div class="wrap"><div class="top reveal"><div><span class="tag">Insights Tips And Tricks</span><h2 class="h2">Read Our Latest Blog Posts</h2></div><a class="btn sm" href="resources.html">Read the Full Article</a></div>
-<div class="posts reveal">{"".join(post(i,p) for i,p in enumerate(POSTS[:n]))}</div></div></section>'''
+    return f"""<section class="blog"><div class="wrap"><div class="top reveal"><div><span class="tag">Insights Tips And Tricks</span><h2 class="h2">Read Our Latest Blog Posts</h2></div><a class="btn sm" href="resources.html">Read the Full Article</a></div>
+<div class="posts reveal">{"".join(post(i,p) for i,p in enumerate(POSTS[:n]))}</div></div></section>"""
+
 
 def cta():
     scr = '<svg viewBox="0 0 430 280" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="430" height="280" fill="#f6f8ff"/><rect width="430" height="280" fill="url(#cg)"/><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8eeff"/><stop offset="1" stop-color="#b9c9f7"/></linearGradient></defs><g transform="translate(110 20) scale(1.1)"><foreignObject width="184" height="184"></foreignObject></g></svg>'
-    return f'''<section class="cta" id="cta"><div class="wrap"><div class="cta-box reveal"><h2>Transform Way You Schedule</h2><p>Empower yourself team with smarter time management best effortless.</p>
+    return f"""<section class="cta" id="cta"><div class="wrap"><div class="cta-box reveal"><h2>Transform Way You Schedule</h2><p>Empower yourself team with smarter time management best effortless.</p>
 <form class="cta-form" onsubmit="return false"><input type="email" placeholder="Email Address" aria-label="Email"><button class="btn sm">Start Free Trial Now</button></form>
-<div class="laptop"><div class="scr" style="background:#e8eeff"><div style="position:absolute;inset:0">{av(3)}</div><div style="position:absolute;right:14px;bottom:14px;background:#fff;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:600;box-shadow:0 10px 24px -8px rgba(0,0,0,.3)">Schedule Confirmed<br><span style="background:#3b6cf4;color:#fff;border-radius:5px;padding:2px 8px;font-size:10px;font-weight:500">Hello Guys!</span></div></div><div class="base"></div><div class="gdot">{icon("video",24).replace('currentColor','#fff')}</div></div></div></div></section>'''
+<div class="laptop"><div class="scr" style="background:#e8eeff"><div style="position:absolute;inset:0">{av(3)}</div><div style="position:absolute;right:14px;bottom:14px;background:#fff;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:600;box-shadow:0 10px 24px -8px rgba(0,0,0,.3)">Schedule Confirmed<br><span style="background:#3b6cf4;color:#fff;border-radius:5px;padding:2px 8px;font-size:10px;font-weight:500">Hello Guys!</span></div></div><div class="base"></div><div class="gdot">{icon("video",24).replace('currentColor','#fff')}</div></div></div></div></section>"""
 
-def checks(items): return '<ul class="checks">' + "".join(f"<li>{i}</li>" for i in items) + '</ul>'
-def fcards(rows): return '<div class="cards3">' + "".join(f'<div class="fc reveal"><div class="ic">{icon(i,28)}</div><h3>{t}</h3><p>{d}</p></div>' for i,t,d in rows) + '</div>'
+
+def checks(items):
+    return '<ul class="checks">' + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
+
+
+def fcards(rows):
+    return (
+        '<div class="cards3">'
+        + "".join(
+            f'<div class="fc reveal"><div class="ic">{icon(i,28)}</div><h3>{t}</h3><p>{d}</p></div>' for i, t, d in rows
+        )
+        + "</div>"
+    )
+
 
 # ---------------------------------------------------------------- HOME
 import seo_landings, seo_articles
+
 LAND = {l["slug"]: l for l in seo_landings.LANDINGS}
 ART = {x["slug"]: x for x in seo_articles.ARTICLES}
+
+
 def tool_cards(rows, cls="cards3"):
-    def card(i,t,d,h,l):
+    def card(i, t, d, h, l):
         feat = " fc-feat" if t == "AI Assistant" else ""
         return f'<div class="fc reveal{feat}"><div class="ic">{icon(i,28)}</div><div class="fc-b"><h3>{t}</h3><p>{d}</p><a class="fc-link" href="{h}">{l} &rarr;</a></div></div>'
-    return f'<div class="{cls}">' + "".join(card(*r) for r in rows) + '</div>'
-def faq_html(faqs): return '<div class="faq">' + "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in faqs) + '</div>'
-def faq_ld(faqs): return {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":strip_tags(q),"acceptedAnswer":{"@type":"Answer","text":strip_tags(a)}} for q,a in faqs]}
-def crumbs_ld(items): return {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":SITE_URL+p} for i,(n,p) in enumerate(items)]}
-def crumbs_html(items): return '<nav class="crumbs" aria-label="Breadcrumb">' + " <span>&rsaquo;</span> ".join(f'<a href="{h}">{n}</a>' if h else f'<span aria-current="page">{n}</span>' for n,h in items) + '</nav>'
+
+    return f'<div class="{cls}">' + "".join(card(*r) for r in rows) + "</div>"
+
+
+def faq_html(faqs):
+    return (
+        '<div class="faq">'
+        + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in faqs)
+        + "</div>"
+    )
+
+
+def faq_ld(faqs):
+    return {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": strip_tags(q), "acceptedAnswer": {"@type": "Answer", "text": strip_tags(a)}}
+            for q, a in faqs
+        ],
+    }
+
+
+def crumbs_ld(items):
+    return {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE_URL + p} for i, (n, p) in enumerate(items)
+        ],
+    }
+
+
+def crumbs_html(items):
+    return (
+        '<nav class="crumbs" aria-label="Breadcrumb">'
+        + " <span>&rsaquo;</span> ".join(
+            f'<a href="{h}">{n}</a>' if h else f'<span aria-current="page">{n}</span>' for n, h in items
+        )
+        + "</nav>"
+    )
+
+
 def blog_cards(slugs):
-    return '<div class="cards3 posts3">' + "".join(f'<a class="fc reveal post3" href="{x}.html"><span class="pmeta">{pretty(ART[x]["date"])} &middot; {ART[x]["read"]} min read</span><h3>{ART[x]["h1"]}</h3><p>{ART[x]["excerpt"]}</p><span class="fc-link">Read the guide &rarr;</span></a>' for x in slugs) + '</div>'
+    return (
+        '<div class="cards3 posts3">'
+        + "".join(
+            f'<a class="fc reveal post3" href="{x}.html"><span class="pmeta">{pretty(ART[x]["date"])} &middot; {ART[x]["read"]} min read</span><h3>{ART[x]["h1"]}</h3><p>{ART[x]["excerpt"]}</p><span class="fc-link">Read the guide &rarr;</span></a>'
+            for x in slugs
+        )
+        + "</div>"
+    )
+
 
 HOME_FAQ = [
- ("What is a label cropper?","A label cropper removes the blank space around a shipping label inside a PDF, so each page is only as large as its content. SellerOne does it automatically for every page in the file."),
- ("How do I crop Meesho labels?","Open the label tools, drop in your Meesho label PDF, keep <b>Remove empty space</b> selected and download the result. <a href=\"meesho-label-crop.html\">See the Meesho label crop guide</a>."),
- ("Can I crop Flipkart and Amazon labels too?","Yes. Cropping works on any label PDF because it looks at what is printed on each page. See <a href=\"flipkart-label-crop.html\">Flipkart label crop</a> and <a href=\"amazon-label-crop.html\">Amazon label crop</a>. Sorting by courier and SKU is built for Meesho labels."),
- ("Is the label cropper free?","Yes, the label tools are free to use."),
- ("Are my labels stored anywhere?","Cropping and sorting run in your browser. We also keep a copy of the PDFs you upload, stored securely. They are private: other visitors can never see them."),
- ("Will it change how my labels look?","No. Cropping only changes where each page ends, and sorting only changes the page order. Text and barcodes are not redrawn."),
- ("How are SKUs ordered?","From Z to A. Variants of one product, for example 1S and 1A, stay together, with the variant that has the higher total quantity first."),
- ("What if a label has no courier name?","It is placed at the end, and we tell you how many labels were affected."),
- ("Can I use it on my phone?","Yes for small files. Very large files are quicker on a computer."),
- ("Is there a Meesho profit calculator?","Yes. The <a href=\"meesho-profit-calculator.html\">Meesho profit calculator</a> shows your profit per order after GST, shipping, packaging, ads and returns, and the selling price you need for a target margin."),
+    (
+        "What is a label cropper?",
+        "A label cropper removes the blank space around a shipping label inside a PDF, so each page is only as large as its content. SellerOne does it automatically for every page in the file.",
+    ),
+    (
+        "How do I crop Meesho labels?",
+        'Open the label tools, drop in your Meesho label PDF, keep <b>Remove empty space</b> selected and download the result. <a href="meesho-label-crop.html">See the Meesho label crop guide</a>.',
+    ),
+    (
+        "Can I crop Flipkart and Amazon labels too?",
+        'Yes. Cropping works on any label PDF because it looks at what is printed on each page. See <a href="flipkart-label-crop.html">Flipkart label crop</a> and <a href="amazon-label-crop.html">Amazon label crop</a>. Sorting by courier and SKU is built for Meesho labels.',
+    ),
+    ("Is the label cropper free?", "Yes, the label tools are free to use."),
+    (
+        "Are my labels stored anywhere?",
+        "Cropping and sorting run in your browser. We also keep a copy of the PDFs you upload, stored securely. They are private: other visitors can never see them.",
+    ),
+    (
+        "Will it change how my labels look?",
+        "No. Cropping only changes where each page ends, and sorting only changes the page order. Text and barcodes are not redrawn.",
+    ),
+    (
+        "How are SKUs ordered?",
+        "From Z to A. Variants of one product, for example 1S and 1A, stay together, with the variant that has the higher total quantity first.",
+    ),
+    ("What if a label has no courier name?", "It is placed at the end, and we tell you how many labels were affected."),
+    ("Can I use it on my phone?", "Yes for small files. Very large files are quicker on a computer."),
+    (
+        "Is there a Meesho profit calculator?",
+        'Yes. The <a href="meesho-profit-calculator.html">Meesho profit calculator</a> shows your profit per order after GST, shipping, packaging, ads and returns, and the selling price you need for a target margin.',
+    ),
 ]
 home_hero = """<div class="hh"><div class="hh-copy">
 <h1>Grow your online sales with <em>less work</em></h1>
@@ -255,57 +492,191 @@ home_main = f"""<section class="sec" id="tools"><div class="wrap center"><span c
 {blog_cards(["how-to-crop-meesho-labels","sort-meesho-labels-by-courier","thermal-printer-label-size-4x6"])}<p style="margin-top:34px"><a class="btn ghost" href="blog.html">All guides</a></p></div></section>
 <section class="sec" id="faq"><div class="wrap center"><span class="tag">Questions</span><h2 class="h2 reveal">Good to know</h2>{faq_html(HOME_FAQ)}</div></section>
 <section class="cta" id="cta"><div class="wrap"><div class="cta-box cta-plain reveal"><h2>Ready for packing day?</h2><p>Upload your labels and get a cropped or sorted, ready-to-print PDF in seconds.</p><div class="cta-btns"><a class="btn" href="labels.html">Crop my labels</a><a class="btn ghost-w" href="assistant.html">Ask the AI assistant</a></div></div></div></section>"""
-APP_LD = {"@context":"https://schema.org","@type":"WebApplication","name":"SellerOne Label Cropper","url":SITE_URL+"/labels","applicationCategory":"BusinessApplication","operatingSystem":"Any (web browser)","description":"Crop shipping label PDFs and sort Meesho labels by courier and SKU in your browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"inLanguage":"en-IN"}
-ORG_LD = {"@context":"https://schema.org","@type":"Organization","name":"SellerOne","url":SITE_URL+"/","logo":SITE_URL+"/logo-mark.svg","email":"teamsellerone@gmail.com"}
-SITE_LD = {"@context":"https://schema.org","@type":"WebSite","name":"SellerOne","url":SITE_URL+"/","inLanguage":"en-IN"}
-page("index.html","Label tools for online sellers","index.html",home_hero,home_main,
-     seo={"title":"Label Cropper for Meesho, Flipkart & Amazon | SellerOne","desc":"Free label cropper: remove blank space from Meesho, Flipkart and Amazon label PDFs and sort Meesho labels by courier and SKU. Works in your browser.","priority":"1.0","ld":[ORG_LD,SITE_LD,APP_LD,faq_ld(HOME_FAQ)]})
+APP_LD = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "SellerOne Label Cropper",
+    "url": SITE_URL + "/labels",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any (web browser)",
+    "description": "Crop shipping label PDFs and sort Meesho labels by courier and SKU in your browser.",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+    "inLanguage": "en-IN",
+}
+ORG_LD = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "SellerOne",
+    "url": SITE_URL + "/",
+    "logo": SITE_URL + "/logo-mark.svg",
+    "email": "teamsellerone@gmail.com",
+}
+SITE_LD = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "SellerOne",
+    "url": SITE_URL + "/",
+    "inLanguage": "en-IN",
+}
+page(
+    "index.html",
+    "Label tools for online sellers",
+    "index.html",
+    home_hero,
+    home_main,
+    seo={
+        "title": "Label Cropper for Meesho, Flipkart & Amazon | SellerOne",
+        "desc": "Free label cropper: remove blank space from Meesho, Flipkart and Amazon label PDFs and sort Meesho labels by courier and SKU. Works in your browser.",
+        "priority": "1.0",
+        "ld": [ORG_LD, SITE_LD, APP_LD, faq_ld(HOME_FAQ)],
+    },
+)
 
 # ---------------------------------------------------------------- KEYWORD LANDING PAGES
 for L in seo_landings.LANDINGS:
     fn = L["slug"] + ".html"
     hero = f'<div class="page-hero"><span class="tag">{L["tag"]}</span><h1>{L["h1"]}</h1><p>{L["intro"]}</p><div class="hero-btns"><a class="btn" href="labels.html">Crop my labels</a></div></div>'
-    steps_h = '<div class="steps">' + "".join(f'<div class="step reveal"><h4>{t}</h4><p>{d}</p></div>' for t,d in L["steps"]) + '</div>'
-    icons = ["cut","shield","zap","globe"]
-    whys_h = '<div class="cards3 cards4">' + "".join(f'<div class="fc reveal"><div class="ic">{icon(icons[i%4],28)}</div><h3>{t}</h3><p>{d}</p></div>' for i,(t,d) in enumerate(L["whys"])) + '</div>'
+    steps_h = (
+        '<div class="steps">'
+        + "".join(f'<div class="step reveal"><h4>{t}</h4><p>{d}</p></div>' for t, d in L["steps"])
+        + "</div>"
+    )
+    icons = ["cut", "shield", "zap", "globe"]
+    whys_h = (
+        '<div class="cards3 cards4">'
+        + "".join(
+            f'<div class="fc reveal"><div class="ic">{icon(icons[i%4],28)}</div><h3>{t}</h3><p>{d}</p></div>'
+            for i, (t, d) in enumerate(L["whys"])
+        )
+        + "</div>"
+    )
     rel = [("Guide", x) for x in L["related"]]
-    rel_h = '<div class="cards3 posts3">' + "".join(
-        (f'<a class="fc reveal post3" href="{x}.html"><span class="pmeta">{pretty(ART[x]["date"])} &middot; {ART[x]["read"]} min read</span><h3>{ART[x]["h1"]}</h3><p>{ART[x]["excerpt"]}</p><span class="fc-link">Read the guide &rarr;</span></a>' if x in ART else
-         f'<a class="fc reveal post3" href="{x}.html"><span class="pmeta">Tool guide</span><h3>{LAND[x]["h1"]}</h3><p>{LAND[x]["intro"][:130].rsplit(" ",1)[0]}&hellip;</p><span class="fc-link">Open the page &rarr;</span></a>') for x in L["related"]) + '</div>'
-    howto = {"@context":"https://schema.org","@type":"HowTo","name":L["h1"],"step":[{"@type":"HowToStep","position":i+1,"name":t,"text":strip_tags(d)} for i,(t,d) in enumerate(L["steps"])]}
-    crumbs = [("Home","/"),("Label crop","/label-cropper"),(L["nav"].capitalize(),"/"+L["slug"])] if L["slug"]!="label-cropper" else [("Home","/"),("Label cropper","/label-cropper")]
-    ch = [("Home","index.html"),("Label cropper","label-cropper.html"),(L["nav"].capitalize(),None)] if L["slug"]!="label-cropper" else [("Home","index.html"),("Label cropper",None)]
+    rel_h = (
+        '<div class="cards3 posts3">'
+        + "".join(
+            (
+                f'<a class="fc reveal post3" href="{x}.html"><span class="pmeta">{pretty(ART[x]["date"])} &middot; {ART[x]["read"]} min read</span><h3>{ART[x]["h1"]}</h3><p>{ART[x]["excerpt"]}</p><span class="fc-link">Read the guide &rarr;</span></a>'
+                if x in ART
+                else f'<a class="fc reveal post3" href="{x}.html"><span class="pmeta">Tool guide</span><h3>{LAND[x]["h1"]}</h3><p>{LAND[x]["intro"][:130].rsplit(" ",1)[0]}&hellip;</p><span class="fc-link">Open the page &rarr;</span></a>'
+            )
+            for x in L["related"]
+        )
+        + "</div>"
+    )
+    howto = {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": L["h1"],
+        "step": [
+            {"@type": "HowToStep", "position": i + 1, "name": t, "text": strip_tags(d)}
+            for i, (t, d) in enumerate(L["steps"])
+        ],
+    }
+    crumbs = (
+        [("Home", "/"), ("Label crop", "/label-cropper"), (L["nav"].capitalize(), "/" + L["slug"])]
+        if L["slug"] != "label-cropper"
+        else [("Home", "/"), ("Label cropper", "/label-cropper")]
+    )
+    ch = (
+        [("Home", "index.html"), ("Label cropper", "label-cropper.html"), (L["nav"].capitalize(), None)]
+        if L["slug"] != "label-cropper"
+        else [("Home", "index.html"), ("Label cropper", None)]
+    )
     main = f"""<section class="sec" style="padding-top:20px">{'<div class="wrap">'+crumbs_html(ch)+'</div>'}<div class="wrap center"><span class="tag">How to</span><h2 class="h2 reveal">{L["tag"].capitalize()} in four steps</h2>{steps_h}</div></section>
 <section class="sec" style="background:var(--soft)"><div class="wrap center"><span class="tag">Why use it</span><h2 class="h2 reveal">Built to be accurate and quick</h2>{whys_h}</div></section>
 <section class="legal"><div class="wrap legal-wrap"><h2>{L["about"][0]}</h2>{"".join(f"<p>{p}</p>" for p in L["about"][1])}<p><a class="btn" href="labels.html">Open the label tools</a></p></div></section>
 <section class="sec" style="background:var(--soft)"><div class="wrap center"><span class="tag">Questions</span><h2 class="h2 reveal">{L["tag"].capitalize()}: common questions</h2>{faq_html(L["faqs"])}</div></section>
 <section class="sec"><div class="wrap center"><span class="tag">Keep reading</span><h2 class="h2 reveal">Related guides</h2>{rel_h}</div></section>
 <section class="cta"><div class="wrap"><div class="cta-box cta-plain reveal"><h2>Crop your labels now</h2><p>Drop in your PDF and get a clean, cropped file in seconds.</p><a class="btn" href="labels.html">Open the label tools</a></div></div></section>"""
-    page(fn, L["tag"], fn, hero, main, seo={"title":L["title"],"desc":L["desc"],"priority":"0.9","ld":[crumbs_ld(crumbs),howto,faq_ld(L["faqs"])]})
+    page(
+        fn,
+        L["tag"],
+        fn,
+        hero,
+        main,
+        seo={
+            "title": L["title"],
+            "desc": L["desc"],
+            "priority": "0.9",
+            "ld": [crumbs_ld(crumbs), howto, faq_ld(L["faqs"])],
+        },
+    )
 
 # ---------------------------------------------------------------- BLOG
 bl_hero = '<div class="page-hero"><span class="tag">Blog</span><h1>Label and packing guides for <em>online sellers</em></h1><p>Practical, step by step guides on cropping and sorting shipping labels, thermal printing and packing day routines.</p></div>'
 bl_main = f'<section class="sec" style="padding-top:20px"><div class="wrap center">{blog_cards([x["slug"] for x in seo_articles.ARTICLES])}</div></section>'
-page("blog.html","Blog","blog.html",bl_hero,bl_main,seo={"title":"Seller Guides: Label Crop, Sorting & Packing | SellerOne","desc":"Step by step guides for online sellers: crop Meesho, Flipkart and Amazon labels, sort by courier and SKU, print on thermal printers and pack faster.","priority":"0.8","ld":[crumbs_ld([("Home","/"),("Blog","/blog")])]})
+page(
+    "blog.html",
+    "Blog",
+    "blog.html",
+    bl_hero,
+    bl_main,
+    seo={
+        "title": "Seller Guides: Label Crop, Sorting & Packing | SellerOne",
+        "desc": "Step by step guides for online sellers: crop Meesho, Flipkart and Amazon labels, sort by courier and SKU, print on thermal printers and pack faster.",
+        "priority": "0.8",
+        "ld": [crumbs_ld([("Home", "/"), ("Blog", "/blog")])],
+    },
+)
 for A in seo_articles.ARTICLES:
     fn = A["slug"] + ".html"
     hero = f'<div class="page-hero legal-hero"><span class="tag">Guide</span><h1>{A["h1"]}</h1><p class="ameta">{pretty(A["date"])} &middot; {A["read"]} min read</p></div>'
     rel = blog_cards([x for x in A["related"] if x in ART]) + ("" if all(x in ART for x in A["related"]) else "")
     land = [x for x in A["related"] if x in LAND]
-    landh = ('<p class="alinks">Related tool pages: ' + " &middot; ".join(f'<a href="{x}.html">{LAND[x]["nav"].capitalize()}</a>' for x in land) + '</p>') if land else ""
+    landh = (
+        (
+            '<p class="alinks">Related tool pages: '
+            + " &middot; ".join(f'<a href="{x}.html">{LAND[x]["nav"].capitalize()}</a>' for x in land)
+            + "</p>"
+        )
+        if land
+        else ""
+    )
     main = f"""<section class="legal"><div class="wrap legal-wrap">{crumbs_html([("Home","index.html"),("Blog","blog.html"),(A["h1"],None)])}{A["body"]}
 <div class="acta"><h3>Try it on your own labels</h3><p>Crop and sort your label PDFs in your browser. No sign-up.</p><a class="btn" href="labels.html">Open the label tools</a></div>{landh}</div></section>
 <section class="sec" style="background:var(--soft)"><div class="wrap center"><span class="tag">Keep reading</span><h2 class="h2 reveal">More guides</h2>{rel}</div></section>"""
-    art_ld = {"@context":"https://schema.org","@type":"Article","headline":A["h1"],"description":A["desc"],"datePublished":A["date"],"dateModified":A["date"],"inLanguage":"en-IN","mainEntityOfPage":url_for(fn),"image":OG_IMAGE,
-              "author":{"@type":"Organization","name":"SellerOne"},"publisher":{"@type":"Organization","name":"SellerOne","logo":{"@type":"ImageObject","url":SITE_URL+"/logo-mark.svg"}}}
-    page(fn, A["h1"], fn, hero, main, seo={"title":A["title"],"desc":A["desc"],"priority":"0.7","og_type":"article","ld":[art_ld,crumbs_ld([("Home","/"),("Blog","/blog"),(A["h1"],"/"+A["slug"])])]})
+    art_ld = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": A["h1"],
+        "description": A["desc"],
+        "datePublished": A["date"],
+        "dateModified": A["date"],
+        "inLanguage": "en-IN",
+        "mainEntityOfPage": url_for(fn),
+        "image": OG_IMAGE,
+        "author": {"@type": "Organization", "name": "SellerOne"},
+        "publisher": {
+            "@type": "Organization",
+            "name": "SellerOne",
+            "logo": {"@type": "ImageObject", "url": SITE_URL + "/logo-mark.svg"},
+        },
+    }
+    page(
+        fn,
+        A["h1"],
+        fn,
+        hero,
+        main,
+        seo={
+            "title": A["title"],
+            "desc": A["desc"],
+            "priority": "0.7",
+            "og_type": "article",
+            "ld": [art_ld, crumbs_ld([("Home", "/"), ("Blog", "/blog"), (A["h1"], "/" + A["slug"])])],
+        },
+    )
 
 # ---------------------------------------------------------------- PROFIT CALCULATOR
 import profit_ref as _pr
+
+
 def pcf(id, label, hint="", pre="₹", post="", step="any", cls=""):
     pre_h = f'<b class="pc-pre">{pre}</b>' if pre else ""
     post_h = f'<b class="pc-suf">{post}</b>' if post else ""
     return f'<label class="pc-f {cls}" for="{id}"><span class="lab">{label}</span>{f"<span class=hint>{hint}</span>" if hint else ""}<span class="pc-in">{pre_h}<input id="{id}" type="text" inputmode="decimal" autocomplete="off" aria-label="{label}">{post_h}</span></label>'
+
+
 PC_HERO = """<div class="page-hero pc-hero"><span class="tag">Meesho profit calculator</span><h1>Know what you really <em>keep</em> on every order</h1>
 <p>Add your costs and see your profit after GST, shipping, ads and returns. Then find the price that gets you the margin you want.</p></div>"""
 PC_MAIN = f"""<section class="pc" id="calc"><div class="pc-wrap">
@@ -342,14 +713,37 @@ PC_MAIN = f"""<section class="pc" id="calc"><div class="pc-wrap">
 <button type="button" class="pc-bar" id="pcBar" aria-label="Jump to results"><span>Profit per order</span><b id="barProfit"></b><i aria-hidden="true">↑</i></button><div class="pc-toast" id="pcToast" role="status"></div></section>"""
 _ex = _pr.calc(C=150, P=249, S=55, K=6, A=0, g=5, r=15)
 _exp = _pr.price_for_margin(15, C=150, S=55, K=6, A=0, g=5, r=15)
-def _m(v): return f"₹{v:,.2f}"
+
+
+def _m(v):
+    return f"₹{v:,.2f}"
+
+
 PC_FAQ = [
- ("How is profit worked out?", "For an order that is delivered: what you sell for without GST, minus the product cost, shipping, packaging, ads and any Meesho fee. For an order that comes back: you lose the shipping both ways, the packaging and the ads. Your profit per order is the mix of the two, based on the share of orders returned."),
- ("What does “not registered” change?", "Without GST registration no GST is collected, and you cannot claim credit on the GST you paid on the product and on shipping. The calculator then uses the full GST-inclusive costs."),
- ("Why is shipping GST 18%?", "Logistics services are normally taxed at 18% GST. You can change this under GST on shipping if your invoice shows something else."),
- ("What is the break-even return rate?", "It is the share of returned orders at which your expected profit becomes zero. Above it, you lose money on average. It depends on your price, your costs and the cost of a return."),
- ("Does Meesho charge commission?", "Enter the percentage shown in your own Meesho account. If your account shows no fee, leave it at 0%."),
- ("Is this exact?", "No. It is an estimate based on the numbers you enter. Fees, shipping charges and tax rules change, so check them against your Meesho payout statement and your accountant. This is not tax advice."),
+    (
+        "How is profit worked out?",
+        "For an order that is delivered: what you sell for without GST, minus the product cost, shipping, packaging, ads and any Meesho fee. For an order that comes back: you lose the shipping both ways, the packaging and the ads. Your profit per order is the mix of the two, based on the share of orders returned.",
+    ),
+    (
+        "What does “not registered” change?",
+        "Without GST registration no GST is collected, and you cannot claim credit on the GST you paid on the product and on shipping. The calculator then uses the full GST-inclusive costs.",
+    ),
+    (
+        "Why is shipping GST 18%?",
+        "Logistics services are normally taxed at 18% GST. You can change this under GST on shipping if your invoice shows something else.",
+    ),
+    (
+        "What is the break-even return rate?",
+        "It is the share of returned orders at which your expected profit becomes zero. Above it, you lose money on average. It depends on your price, your costs and the cost of a return.",
+    ),
+    (
+        "Does Meesho charge commission?",
+        "Enter the percentage shown in your own Meesho account. If your account shows no fee, leave it at 0%.",
+    ),
+    (
+        "Is this exact?",
+        "No. It is an estimate based on the numbers you enter. Fees, shipping charges and tax rules change, so check them against your Meesho payout statement and your accountant. This is not tax advice.",
+    ),
 ]
 PC_PROSE = f"""<section class="legal pc-prose"><div class="wrap legal-wrap"><h2>How this Meesho profit calculator works</h2>
 <p>Many sellers compare only the buying price and the selling price. The real profit is lower once GST, shipping, packaging, ads and returned orders are counted. This calculator puts all of them in one place and updates as you type.</p>
@@ -359,16 +753,43 @@ PC_PROSE = f"""<section class="legal pc-prose"><div class="wrap legal-wrap"><h2>
 <ul><li><b>Lower your returns.</b> Returns are usually the biggest hidden cost. Accurate photos, sizes and descriptions help.</li><li><b>Check your price.</b> Use the target margin box to see the price you need, then compare it with competitors.</li><li><b>Watch your ads.</b> Ad spend per order comes straight out of profit.</li><li><b>Cut packaging cost</b> without risking damage.</li></ul>
 <p>Want a step by step guide? Read <a href="how-to-calculate-profit-on-meesho.html">how to calculate profit on Meesho</a>. Preparing parcels? Try the <a href="labels.html">label cropper and sorter</a>.</p></div></section>
 <section class="sec" style="background:var(--soft)"><div class="wrap center"><span class="tag">Questions</span><h2 class="h2 reveal">Profit calculator: common questions</h2>{faq_html(PC_FAQ)}</div></section>"""
-page("meesho-profit-calculator.html","Meesho profit calculator","meesho-profit-calculator.html",PC_HERO,PC_MAIN+PC_PROSE,
-     '<link rel="stylesheet" href="profit.css">','<script src="profit.js"></script>',
-     seo={"title":"Meesho Profit Calculator – GST, Shipping, Returns | SellerOne","desc":"Free Meesho profit calculator. See your profit per order after GST, shipping, ads and returns, your break-even return rate, and the price for your target margin.","priority":"0.9",
-          "ld":[{"@context":"https://schema.org","@type":"WebApplication","name":"SellerOne Meesho Profit Calculator","url":SITE_URL+"/meesho-profit-calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"inLanguage":"en-IN"},
-                crumbs_ld([("Home","/"),("Meesho profit calculator","/meesho-profit-calculator")]),faq_ld(PC_FAQ)]})
+page(
+    "meesho-profit-calculator.html",
+    "Meesho profit calculator",
+    "meesho-profit-calculator.html",
+    PC_HERO,
+    PC_MAIN + PC_PROSE,
+    '<link rel="stylesheet" href="profit.css">',
+    '<script src="profit.js"></script>',
+    seo={
+        "title": "Meesho Profit Calculator – GST, Shipping, Returns | SellerOne",
+        "desc": "Free Meesho profit calculator. See your profit per order after GST, shipping, ads and returns, your break-even return rate, and the price for your target margin.",
+        "priority": "0.9",
+        "ld": [
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "SellerOne Meesho Profit Calculator",
+                "url": SITE_URL + "/meesho-profit-calculator",
+                "applicationCategory": "BusinessApplication",
+                "operatingSystem": "Any (web browser)",
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+                "inLanguage": "en-IN",
+            },
+            crumbs_ld([("Home", "/"), ("Meesho profit calculator", "/meesho-profit-calculator")]),
+            faq_ld(PC_FAQ),
+        ],
+    },
+)
 
 # ---------------------------------------------------------------- DELHIVERY TRACKING
 import random as _rnd
+
 _r = _rnd.Random(11)
-_city = "".join(f'<i style="width:{w}px;height:{h}px"></i>' for w, h in [(_r.choice([26,34,44,30,52]), _r.choice([28,44,60,36,52,22])) for _ in range(30)])
+_city = "".join(
+    f'<i style="width:{w}px;height:{h}px"></i>'
+    for w, h in [(_r.choice([26, 34, 44, 30, 52]), _r.choice([28, 44, 60, 36, 52, 22])) for _ in range(30)]
+)
 TRUCK_SVG = """<svg viewBox="0 0 260 124" aria-hidden="true"><g class="tk-speedlines"></g>
 <rect x="8" y="14" width="150" height="70" rx="9" fill="#fff" stroke="#c9d8ff" stroke-width="2"/><rect x="8" y="54" width="150" height="12" fill="#3b6cf4"/>
 <rect x="24" y="28" width="46" height="14" rx="4" fill="#dbe7ff"/><rect x="78" y="28" width="30" height="14" rx="4" fill="#dbe7ff"/>
@@ -380,13 +801,34 @@ TRUCK_SVG = """<svg viewBox="0 0 260 124" aria-hidden="true"><g class="tk-speedl
 TK_HERO = """<div class="page-hero tk-hero"><span class="tag">Courier tracking</span><h1>Track your parcel in <em>seconds</em></h1>
 <p>Enter a tracking number and see where the parcel is. We detect the courier for you, and you can paste several numbers to check a whole batch.</p></div>"""
 TK_FAQ = [
- ("How do I track a parcel with Delhivery, Valmo, Shadowfax, Shiprocket or India Post?","Type or paste the tracking number (also called the AWB or waybill number) above and press Track. We work out which courier it belongs to. You can paste up to 30 numbers, one per line."),
- ("Where do I find the tracking number?","It is printed on the shipping label near the barcode, and it is usually shown in the order details in your seller account. Your customer also receives it in their tracking message."),
- ("How can I tell Delhivery and Valmo numbers apart?","Delhivery tracking numbers are usually 12 to 16 digits. Valmo numbers start with letters, for example VL or M, followed by digits. Shadowfax numbers start with SF and usually end in FPL. Shiprocket numbers often start with SHK. India Post numbers have 2 letters, 9 digits and IN, for example CP123456789IN. If we cannot tell, we try each courier in turn."),
- ("What does \u201cnot found\u201d mean?","The number could not be matched to a shipment. Check for typing mistakes. Shipments that are very old are no longer available from the courier."),
- ("Can I track Meesho orders?","Yes, when the courier on the label is Delhivery, Valmo or Shadowfax. Parcels booked through Shiprocket and India Post articles (Speed Post, Parcel Post and similar) can be tracked too. Use the tracking number printed on the label. Other couriers are not supported on this page yet."),
- ("Is this an official courier page?","No. SellerOne is independent and not affiliated with Delhivery, Valmo, Shadowfax, Shiprocket, India Post or Meesho. The status comes from the couriers' tracking information, and for India Post from a third-party tracking service, so it may differ from what you see in their apps."),
- ("Do you store my tracking numbers?","No. Tracking numbers are sent to the courier to get the status and are not saved by us."),
+    (
+        "How do I track a parcel with Delhivery, Valmo, Shadowfax, Shiprocket or India Post?",
+        "Type or paste the tracking number (also called the AWB or waybill number) above and press Track. We work out which courier it belongs to. You can paste up to 30 numbers, one per line.",
+    ),
+    (
+        "Where do I find the tracking number?",
+        "It is printed on the shipping label near the barcode, and it is usually shown in the order details in your seller account. Your customer also receives it in their tracking message.",
+    ),
+    (
+        "How can I tell Delhivery and Valmo numbers apart?",
+        "Delhivery tracking numbers are usually 12 to 16 digits. Valmo numbers start with letters, for example VL or M, followed by digits. Shadowfax numbers start with SF and usually end in FPL. Shiprocket numbers often start with SHK. India Post numbers have 2 letters, 9 digits and IN, for example CP123456789IN. If we cannot tell, we try each courier in turn.",
+    ),
+    (
+        "What does \u201cnot found\u201d mean?",
+        "The number could not be matched to a shipment. Check for typing mistakes. Shipments that are very old are no longer available from the courier.",
+    ),
+    (
+        "Can I track Meesho orders?",
+        "Yes, when the courier on the label is Delhivery, Valmo or Shadowfax. Parcels booked through Shiprocket and India Post articles (Speed Post, Parcel Post and similar) can be tracked too. Use the tracking number printed on the label. Other couriers are not supported on this page yet.",
+    ),
+    (
+        "Is this an official courier page?",
+        "No. SellerOne is independent and not affiliated with Delhivery, Valmo, Shadowfax, Shiprocket, India Post or Meesho. The status comes from the couriers' tracking information, and for India Post from a third-party tracking service, so it may differ from what you see in their apps.",
+    ),
+    (
+        "Do you store my tracking numbers?",
+        "No. Tracking numbers are sent to the courier to get the status and are not saved by us.",
+    ),
 ]
 TK_MAIN = f"""<section class="tk" id="track"><div class="tk-wrap">
 <div class="tk-box"><label class="tk-lab" for="tkIds">Track a parcel</label>
@@ -410,22 +852,62 @@ TK_MAIN = f"""<section class="tk" id="track"><div class="tk-wrap">
 <h2>Before you hand parcels over</h2>
 <p>Tidy labels make tracking easier. Use the <a href="labels.html">label cropper and sorter</a> to group labels by courier, and read how to <a href="sort-meesho-labels-by-courier.html">sort Meesho labels by courier</a> for pickup.</p></div></section>
 <section class="sec" style="background:var(--soft)"><div class="wrap center"><span class="tag">Questions</span><h2 class="h2 reveal">Courier tracking: common questions</h2>{faq_html(TK_FAQ)}</div></section>"""
-page("courier-tracking.html","Courier tracking","courier-tracking.html",TK_HERO,TK_MAIN,'<link rel="stylesheet" href="track.css">','<script src="parcel-core.js"></script><script src="track.js"></script>',
-     seo={"title":"Courier Tracking: Delhivery, Valmo, Shadowfax | SellerOne","desc":"Track Delhivery, Valmo, Shadowfax, Shiprocket and India Post parcels with a tracking number. See the latest status and full scan history, and check up to 30 parcels at once. Free to use.","priority":"0.8",
-          "ld":[{"@context":"https://schema.org","@type":"WebApplication","name":"SellerOne Courier Tracking","url":SITE_URL+"/courier-tracking","applicationCategory":"BusinessApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"inLanguage":"en-IN"},
-                crumbs_ld([("Home","/"),("Courier tracking","/courier-tracking")]),faq_ld(TK_FAQ)]})
+page(
+    "courier-tracking.html",
+    "Courier tracking",
+    "courier-tracking.html",
+    TK_HERO,
+    TK_MAIN,
+    '<link rel="stylesheet" href="track.css">',
+    '<script src="parcel-core.js"></script><script src="track.js"></script>',
+    seo={
+        "title": "Courier Tracking: Delhivery, Valmo, Shadowfax | SellerOne",
+        "desc": "Track Delhivery, Valmo, Shadowfax, Shiprocket and India Post parcels with a tracking number. See the latest status and full scan history, and check up to 30 parcels at once. Free to use.",
+        "priority": "0.8",
+        "ld": [
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "SellerOne Courier Tracking",
+                "url": SITE_URL + "/courier-tracking",
+                "applicationCategory": "BusinessApplication",
+                "operatingSystem": "Any (web browser)",
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+                "inLanguage": "en-IN",
+            },
+            crumbs_ld([("Home", "/"), ("Courier tracking", "/courier-tracking")]),
+            faq_ld(TK_FAQ),
+        ],
+    },
+)
 
 # ---------------------------------------------------------------- AI ASSISTANT
 AS_HERO = """<div class="as-top" aria-hidden="true"></div>"""
 AS_FAQ = [
- ("What can the assistant do?","It can check where a Delhivery, Valmo, Shadowfax, Shiprocket or India Post parcel is and explain what the status means, estimate your profit and the price you need for a target margin, and explain how to crop and sort your labels."),
- ("Is it free?","Yes. To keep it free for everyone, each visitor gets a daily message limit."),
- ("Is the assistant always right?","No. It is an AI and can make mistakes. Parcel details come from the couriers, and profit figures are estimates based on the numbers you give. Check anything important with the courier or your accountant."),
- ("What happens to my messages?","Your conversation is kept on your own device. To answer, your message and any parcel details are sent through our server to an AI provider. We do not store them. Please do not type customers' phone numbers, addresses or payment details."),
- ("Can it track any courier?","Delhivery, Valmo, Shadowfax, Shiprocket and India Post for now. Paste the tracking number and it works out the courier."),
+    (
+        "What can the assistant do?",
+        "It can check where a Delhivery, Valmo, Shadowfax, Shiprocket or India Post parcel is and explain what the status means, estimate your profit and the price you need for a target margin, and explain how to crop and sort your labels.",
+    ),
+    ("Is it free?", "Yes. To keep it free for everyone, each visitor gets a daily message limit."),
+    (
+        "Is the assistant always right?",
+        "No. It is an AI and can make mistakes. Parcel details come from the couriers, and profit figures are estimates based on the numbers you give. Check anything important with the courier or your accountant.",
+    ),
+    (
+        "What happens to my messages?",
+        "Your conversation is kept on your own device. To answer, your message and any parcel details are sent through our server to an AI provider. We do not store them. Please do not type customers' phone numbers, addresses or payment details.",
+    ),
+    (
+        "Can it track any courier?",
+        "Delhivery, Valmo, Shadowfax, Shiprocket and India Post for now. Paste the tracking number and it works out the courier.",
+    ),
 ]
+
+
 def ic(d):
     return f'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
+
+
 AS_MAIN = f"""<section class="asx-sec" id="chat"><div class="asx" id="asx">
 <aside class="asx-side" id="asxSide" aria-label="Your chats">
  <div class="top"><button type="button" class="new" id="asNew"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
@@ -473,21 +955,72 @@ AS_MAIN = f"""<section class="asx-sec" id="chat"><div class="asx" id="asx">
 <section class="legal"><div class="wrap legal-wrap"><h2>Your selling assistant</h2>
 <p>Ask in plain words. Paste a tracking number and the assistant checks the courier and explains the status and what to do next. Tell it your product cost, selling price and shipping, and it works out your profit per order and the returns you can afford. It also knows the SellerOne tools, so it can show you how to <a href="labels.html">crop and sort your labels</a>, use the <a href="meesho-profit-calculator.html">profit calculator</a> or <a href="courier-tracking.html">track several parcels at once</a>.</p></div></section>
 <section class="sec" style="background:var(--soft)"><div class="wrap center"><span class="tag">Questions</span><h2 class="h2 reveal">About the assistant</h2>{faq_html(AS_FAQ)}</div></section>"""
-page("assistant.html","AI assistant","assistant.html",AS_HERO,AS_MAIN,'<link rel="stylesheet" href="assistant.css">','<script src="vendor/supabase.min.js"></script><script src="config.js"></script><script src="assistant.js"></script>',
-     seo={"appbar":True,"title":"AI Assistant for Sellers: Parcels, Profit, Labels | SellerOne","desc":"Ask the SellerOne AI assistant where your parcel is, what price gives you a good margin, or how to crop and sort labels. Free, with daily limits.","priority":"0.8",
-          "ld":[{"@context":"https://schema.org","@type":"WebApplication","name":"SellerOne AI Assistant","url":SITE_URL+"/assistant","applicationCategory":"BusinessApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"inLanguage":"en-IN"},
-                crumbs_ld([("Home","/"),("AI assistant","/assistant")]),faq_ld(AS_FAQ)]})
+page(
+    "assistant.html",
+    "AI assistant",
+    "assistant.html",
+    AS_HERO,
+    AS_MAIN,
+    '<link rel="stylesheet" href="assistant.css">',
+    '<script src="vendor/supabase.min.js"></script><script src="config.js"></script><script src="assistant.js"></script>',
+    seo={
+        "appbar": True,
+        "title": "AI Assistant for Sellers: Parcels, Profit, Labels | SellerOne",
+        "desc": "Ask the SellerOne AI assistant where your parcel is, what price gives you a good margin, or how to crop and sort labels. Free, with daily limits.",
+        "priority": "0.8",
+        "ld": [
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "SellerOne AI Assistant",
+                "url": SITE_URL + "/assistant",
+                "applicationCategory": "BusinessApplication",
+                "operatingSystem": "Any (web browser)",
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+                "inLanguage": "en-IN",
+            },
+            crumbs_ld([("Home", "/"), ("AI assistant", "/assistant")]),
+            faq_ld(AS_FAQ),
+        ],
+    },
+)
 
 # ---------------------------------------------------------------- LEGAL PAGES
 import legal_pages
-LEGAL_DESC = {"privacy.html":"How SellerOne handles your data: the PDF files you add to the label tools, how they are stored, cookies, advertising and your rights.",
- "terms.html":"The terms for using SellerOne's label cropper and sorting tools, including your responsibilities and our limits of liability.",
- "disclaimer.html":"SellerOne is independent and not affiliated with Meesho, Flipkart, Amazon or any courier. Read what our tools do and do not guarantee.",
- "about.html":"SellerOne builds simple tools for online sellers in India: a label cropper, courier and SKU label sorting, and competitor price comparison.",
- "credits.html":"Thank you to the tools and teams behind SellerOne: Vercel, TokenHarbor, Groq, Supabase, Lightpanda and more, with links so you can try them too.",
- "contact.html":"Contact the SellerOne team with questions, feedback, a problem with a file, or a request to delete your data."}
-for _f,_t,_html in legal_pages.PAGES:
-    page(_f,_t,_f,f'<div class="page-hero legal-hero"><h1>{_t}</h1></div>',_html,seo={"title":f"{_t} | SellerOne","desc":LEGAL_DESC[_f],"priority":"0.3","ld":([{"@context":"https://schema.org","@type":"ContactPage","name":"Contact SellerOne","url":url_for(_f)}] if _f=="contact.html" else [])})
+
+LEGAL_DESC = {
+    "privacy.html": "How SellerOne handles your data: the PDF files you add to the label tools, how they are stored, cookies, advertising and your rights.",
+    "terms.html": "The terms for using SellerOne's label cropper and sorting tools, including your responsibilities and our limits of liability.",
+    "disclaimer.html": "SellerOne is independent and not affiliated with Meesho, Flipkart, Amazon or any courier. Read what our tools do and do not guarantee.",
+    "about.html": "SellerOne builds simple tools for online sellers in India: a label cropper, courier and SKU label sorting, and competitor price comparison.",
+    "credits.html": "Thank you to the tools and teams behind SellerOne: Vercel, TokenHarbor, Groq, Supabase, Lightpanda and more, with links so you can try them too.",
+    "contact.html": "Contact the SellerOne team with questions, feedback, a problem with a file, or a request to delete your data.",
+}
+for _f, _t, _html in legal_pages.PAGES:
+    page(
+        _f,
+        _t,
+        _f,
+        f'<div class="page-hero legal-hero"><h1>{_t}</h1></div>',
+        _html,
+        seo={
+            "title": f"{_t} | SellerOne",
+            "desc": LEGAL_DESC[_f],
+            "priority": "0.3",
+            "ld": (
+                [
+                    {
+                        "@context": "https://schema.org",
+                        "@type": "ContactPage",
+                        "name": "Contact SellerOne",
+                        "url": url_for(_f),
+                    }
+                ]
+                if _f == "contact.html"
+                else []
+            ),
+        },
+    )
 
 # ---------------------------------------------------------------- ANALYZER (the app)
 SEARCH_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
@@ -497,7 +1030,8 @@ app_hero = """<div class="page-hero ap-hero">
 <form id="f" class="ap-search" data-app role="search" autocomplete="off"><div class="ap-sb"><div class="ap-mk" id="mk"><button type="button" class="ap-mk-b" id="mkBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose a marketplace to search"><img id="mkImg" src="mk-meesho.png" width="26" height="26" alt=""><span id="mkName">Meesho</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul class="ap-mk-m" id="mkMenu" role="listbox" aria-label="Marketplace" hidden><li role="option" data-p="meesho" aria-selected="true" tabindex="-1"><img src="mk-meesho.png" width="34" height="34" alt=""><span><b>Meesho</b><small>Search Meesho listings</small></span><svg class="ck" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></li><li role="option" data-p="flipkart" aria-selected="false" tabindex="-1"><img src="mk-flipkart.png" width="34" height="34" alt=""><span><b>Flipkart</b><small>Search Flipkart listings</small></span><svg class="ck" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></li></ul></div><i class="ap-vr" aria-hidden="true"></i><input id="q" type="text" placeholder="Search a product" aria-label="Product to search" enterkeyhint="search" autocapitalize="off" autofocus><button class="btn" id="go" type="submit"><span class="go-l">Compare listings</span><span class="go-s">Search</span></button></div>
 <p class="ap-eg" id="eg"></p></form></div>"""
 
-app_main = """<section class="ap" id="app"><div class="ap-wrap">
+app_main = (
+    """<section class="ap" id="app"><div class="ap-wrap">
 <aside class="ap-side" id="side">
  <div class="ap-opts" id="opts" role="group" aria-label="Search options">
   <div class="ap-oh" id="optsH"><b>Search options</b><span class="ap-osum" id="osum"></span></div>
@@ -516,7 +1050,9 @@ app_main = """<section class="ap" id="app"><div class="ap-wrap">
 </aside>
 <div class="ap-main is-empty" id="results">
  <div class="ap-banner" id="bn" role="alert"></div>
- <div class="ap-empty" id="empty"><div class="ap-eic">""" + SEARCH_SVG.replace('width="20" height="20"','width="30" height="30"') + """</div><h3>Search a product to get started</h3><p>Results appear here with price, rating and review insights. Everything is saved to your history automatically.</p></div>
+ <div class="ap-empty" id="empty"><div class="ap-eic">"""
+    + SEARCH_SVG.replace('width="20" height="20"', 'width="30" height="30"')
+    + """</div><h3>Search a product to get started</h3><p>Results appear here with price, rating and review insights. Everything is saved to your history automatically.</p></div>
  <div class="ap-load" id="load" role="status" aria-live="polite">
   <div class="ap-stage" aria-hidden="true">
    <i class="ap-glow"></i>
@@ -532,13 +1068,28 @@ app_main = """<section class="ap" id="app"><div class="ap-wrap">
  <div class="ap-bar" id="bar">
   <span class="ap-cnt" id="cnt"></span>
   <input id="tf" type="search" placeholder="Filter results" aria-label="Filter results">
+  <select id="sortm" class="ap-sortm" aria-label="Sort results"></select>
   <button class="btn sm ghost" id="cc" type="button">Copy</button><button class="btn sm ghost" id="dc" type="button">CSV</button><button class="btn sm ghost" id="dj" type="button">JSON</button>
  </div>
  <div class="ap-tw" id="tw"><table><thead><tr id="hd2"></tr></thead><tbody id="tb"></tbody></table></div>
 </div></div></section>"""
-_i=AS_MAIN.index('<div class="sg-modal"'); _j=AS_MAIN.index('</div></div></div>',_i)+len('</div></div></div>')
-SG_MODAL=AS_MAIN[_i:_j].replace('Sign in to start chatting with your selling assistant.','Sign in with Google to compare listings on Meesho and Flipkart.')
-page("app.html","Competitor Analyzer","app.html",app_hero,app_main+SG_MODAL,'<link rel="stylesheet" href="tool.css"><link rel="stylesheet" href="signin.css">','<script src="vendor/supabase.min.js"></script><script src="config.js"></script><script src="signin.js"></script><script src="tool.js"></script>',seo={"noindex":True})
+)
+_i = AS_MAIN.index('<div class="sg-modal"')
+_j = AS_MAIN.index("</div></div></div>", _i) + len("</div></div></div>")
+SG_MODAL = AS_MAIN[_i:_j].replace(
+    "Sign in to start chatting with your selling assistant.",
+    "Sign in with Google to compare listings on Meesho and Flipkart.",
+)
+page(
+    "app.html",
+    "Competitor Analyzer",
+    "app.html",
+    app_hero,
+    app_main + SG_MODAL,
+    '<link rel="stylesheet" href="tool.css"><link rel="stylesheet" href="signin.css">',
+    '<script src="vendor/supabase.min.js"></script><script src="config.js"></script><script src="signin.js"></script><script src="tool.js"></script>',
+    seo={"noindex": True},
+)
 
 
 # ---------------------------------------------------------------- LABEL TRIMMER
@@ -548,10 +1099,13 @@ labels_hero = """<div class="page-hero lb-hero">
 <p>Remove the blank space from Meesho, Flipkart and Amazon shipping labels, or sort Meesho labels by courier and SKU so packing and pickup go faster.</p>
 <button class="btn" id="heroPick" type="button">Choose PDF files</button></div>"""
 
-labels_main = """<section class="lb" id="upload"><div class="lb-wrap">
+labels_main = (
+    """<section class="lb" id="upload"><div class="lb-wrap">
 <aside class="lb-side">
  <div class="lb-drop" id="drop" role="button" tabindex="0" aria-label="Upload PDF files">
-  <div class="lb-dic">""" + UP_SVG + """</div>
+  <div class="lb-dic">"""
+    + UP_SVG
+    + """</div>
   <b>Drop your PDFs here</b><span>or <u>choose files</u></span>
   <small>Large files are fine · several files at once</small>
   <input id="file" type="file" accept="application/pdf,.pdf" multiple hidden>
@@ -593,16 +1147,31 @@ labels_main = """<section class="lb" id="upload"><div class="lb-wrap">
  <div class="lb-listhead" id="listhead"><span id="listcount"></span><span class="lb-hbtns"><button class="btn sm ghost" id="dlAll" type="button">Download all</button><button class="btn sm ghost" id="clearAll" type="button">Clear</button></span></div>
  <div class="lb-list" id="list"></div>
 </div></div></section>"""
+)
 labels_main += """<section class="legal lb-about"><div class="wrap legal-wrap"><h2>About this label cropper</h2>
 <p>This free label cropper removes the empty space around shipping labels in a PDF. Add a file, choose <b>Remove empty space</b>, and every page is cropped to its own content. Barcodes and text are not redrawn, so they stay sharp.</p>
 <p>For Meesho labels you can also use <b>Pickup sorting</b> to group labels by courier partner, or <b>SKU sorting</b> to put them in SKU order with variants kept together.</p>
 <h2>Guides for your marketplace</h2>
 <ul><li><a href="meesho-label-crop.html">Meesho label crop</a>: crop and sort Meesho labels</li><li><a href="flipkart-label-crop.html">Flipkart label crop</a>: trim Flipkart label PDFs</li><li><a href="amazon-label-crop.html">Amazon label crop</a>: crop Amazon shipping labels</li><li><a href="label-cropper.html">Label cropper</a>: how automatic label cropping works</li></ul>
 <p>New here? Read <a href="how-to-crop-meesho-labels.html">how to crop Meesho labels step by step</a>.</p></div></section>"""
-page("labels.html","Label Tools","labels.html",labels_hero,labels_main,'<link rel="stylesheet" href="labels.css">','<script src="vendor/supabase.min.js"></script><script src="config.js"></script><script src="labels-store.js"></script><script src="vendor/pdf.min.js"></script><script src="vendor/pdf-lib.min.js"></script><script src="labels-engine.js"></script><script src="labels.js"></script>',seo={"title":"Label Cropper & Sorter: Meesho, Flipkart, Amazon | SellerOne","desc":"Crop shipping label PDFs and sort Meesho labels by courier or SKU, right in your browser. Remove blank space, keep barcodes sharp. Free to use.","priority":"1.0","ld":[APP_LD,crumbs_ld([("Home","/"),("Label cropper","/labels")])]})
+page(
+    "labels.html",
+    "Label Tools",
+    "labels.html",
+    labels_hero,
+    labels_main,
+    '<link rel="stylesheet" href="labels.css">',
+    '<script src="vendor/supabase.min.js"></script><script src="config.js"></script><script src="labels-store.js"></script><script src="vendor/pdf.min.js"></script><script src="vendor/pdf-lib.min.js"></script><script src="labels-engine.js"></script><script src="labels.js"></script>',
+    seo={
+        "title": "Label Cropper & Sorter: Meesho, Flipkart, Amazon | SellerOne",
+        "desc": "Crop shipping label PDFs and sort Meesho labels by courier or SKU, right in your browser. Remove blank space, keep barcodes sharp. Free to use.",
+        "priority": "1.0",
+        "ld": [APP_LD, crumbs_ld([("Home", "/"), ("Label cropper", "/labels")])],
+    },
+)
 
 # ---------------------------------------------------------------- JS
-open(os.path.join(OUT,"app.js"),"w").write('''
+open(os.path.join(OUT, "app.js"), "w").write("""
 (function(){
  var $=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
  var b=document.getElementById('burger'),m=document.getElementById('menu');
@@ -626,14 +1195,22 @@ open(os.path.join(OUT,"app.js"),"w").write('''
  $('form').forEach(function(f){if(f.hasAttribute('data-app'))return;f.addEventListener('submit',function(e){e.preventDefault();var i=f.querySelector('input');if(i&&i.value){var bt=f.querySelector('button');var o=bt.textContent;bt.textContent='Thanks! \\u2713';i.value='';setTimeout(function(){bt.textContent=o},2200)}else if(i){i.focus()}})});
  $('form .btn').forEach(function(bt){if(bt.closest('form').hasAttribute('data-app'))return;bt.addEventListener('click',function(){bt.closest('form').dispatchEvent(new Event('submit',{cancelable:true}))})});
 })();
-''')
+""")
 print("built")
 
 # ---------------------------------------------------------------- SITEMAP + ROBOTS
 import datetime as _dt
+
 _today = "2026-11-25"
-_rows = "".join(f"<url><loc>{url_for(f)}</loc><lastmod>{_today}</lastmod><changefreq>{'weekly' if f in ('index.html','blog.html') else 'monthly'}</changefreq><priority>{p}</priority></url>\n" for f,p in sorted(SITEMAP, key=lambda x: -float(x[1])))
-open(os.path.join(OUT,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+_rows+'</urlset>\n')
-open(os.path.join(OUT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITE_URL}/sitemap.xml\n")
-
-
+_rows = "".join(
+    f"<url><loc>{url_for(f)}</loc><lastmod>{_today}</lastmod><changefreq>{'weekly' if f in ('index.html','blog.html') else 'monthly'}</changefreq><priority>{p}</priority></url>\n"
+    for f, p in sorted(SITEMAP, key=lambda x: -float(x[1]))
+)
+open(os.path.join(OUT, "sitemap.xml"), "w").write(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + _rows
+    + "</urlset>\n"
+)
+open(os.path.join(OUT, "robots.txt"), "w").write(
+    f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITE_URL}/sitemap.xml\n"
+)

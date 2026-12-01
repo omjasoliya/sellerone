@@ -330,6 +330,43 @@
       );
     }).join('');
   }
+  /* phone layout has no table headers, so sorting lives in a small menu */
+  function sortMenu() {
+    var sel = $('#sortm');
+    if (!sel) return;
+    var has = function (k) {
+      return COLS.some(function (c) {
+        return c[1] === k;
+      });
+    };
+    var opts = [
+      ['reviews', -1, PLAT === 'flipkart' ? 'Most ratings' : 'Most reviews'],
+      ['rating', -1, 'Highest rating'],
+      ['price', 1, 'Price: low to high'],
+      ['price', -1, 'Price: high to low'],
+      ['off', -1, 'Biggest discount'],
+      ['title', 1, 'Name A–Z'],
+    ].filter(function (o) {
+      return has(o[0]);
+    });
+    sel.innerHTML = opts
+      .map(function (o) {
+        var on = sort.k === o[0] && sort.d === o[1];
+        return '<option value="' + o[0] + ':' + o[1] + '"' + (on ? ' selected' : '') + '>' + o[2] + '</option>';
+      })
+      .join('');
+    if (
+      !opts.some(function (o) {
+        return sort.k === o[0] && sort.d === o[1];
+      })
+    )
+      sel.selectedIndex = -1;
+    sel.onchange = function () {
+      var v = sel.value.split(':');
+      sort = { k: v[0], d: +v[1] };
+      render();
+    };
+  }
   function bind() {
     document.querySelectorAll('.ap th[data-k]').forEach(function (th) {
       th.onclick = function () {
@@ -343,6 +380,7 @@
     var rows0 = view();
     COLS = colsFor(ALL);
     head();
+    sortMenu();
     var rows = rows0;
     window.__out = rows;
     summary(rows);
@@ -430,6 +468,9 @@
         );
       })
       .join('');
+    document.querySelectorAll('#tb td').forEach(function (td) {
+      if (td.textContent.trim() === '–') td.classList.add('nil');
+    });
     bind();
   }
   /* ---------- state / loading ---------- */
