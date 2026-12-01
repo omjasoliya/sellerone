@@ -2810,3 +2810,27 @@ footer .logo img {
     padding-bottom: 60px;
   }
 }
+
+/* open mobile menu: let the list drop below the header box instead of being clipped by it */
+@media (max-width: 960px) {
+  html.menu-open .hero {
+    overflow: visible;
+    z-index: 60;
+  }
+  html.menu-open .nav {
+    position: relative;
+    z-index: 40;
+  }
+  html.menu-open .nav ul {
+    max-height: calc(100vh - 110px);
+  }
+}
+
+/* footer links: tall enough to tap comfortably (at least 24px, WCAG 2.5.8); the list spacing shrinks to match */
+.f-grid li {
+  margin-bottom: 4px;
+}
+.f-grid li a {
+  display: inline-block;
+  padding: 5px 0;
+}

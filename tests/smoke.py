@@ -126,6 +126,32 @@ def main():
                     check(True, "Analyzer returns results (live)")
                 except Exception:
                     check(False, "Analyzer returns results (live)")
+            # mobile menu: opens fully (not clipped or covered) on every page at phone and tablet widths
+            for w, h in ((360, 740), (390, 844), (768, 1024)):
+                mctx = browser.new_context(viewport={"width": w, "height": h}, has_touch=True, is_mobile=True)
+                mpg = mctx.new_page()
+                broken = []
+                for name in pages:
+                    if name.startswith("google"):
+                        continue
+                    mpg.goto(f"{BASE}/{name}", wait_until="domcontentloaded")
+                    if not mpg.locator("#burger").is_visible():
+                        continue
+                    mpg.tap("#burger")
+                    mpg.wait_for_timeout(250)
+                    shown = mpg.evaluate("""() => {
+                        const ul = document.getElementById('menu');
+                        const a = [...ul.querySelectorAll('li a')].filter(x => x.offsetParent);
+                        const hit = x => { const r = x.getBoundingClientRect();
+                          const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                          return !!e && (e === x || x.contains(e)); };
+                        return hit(a[0]) && ul.getBoundingClientRect().bottom <= innerHeight + 1;
+                    }""")
+                    if not shown:
+                        broken.append(name)
+                mctx.close()
+                check(not broken, f"mobile menu opens fully on all pages at {w}px {broken}")
+
             browser.close()
     finally:
         server.kill()
