@@ -31,3 +31,5 @@ site/robots.txt
 
 # Google Search Console ownership file (must stay a plain .html file)
 !site/google*.html
+site/llms.txt
+site/llms-full.txt

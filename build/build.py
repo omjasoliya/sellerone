@@ -138,6 +138,7 @@ SITE_URL = os.environ.get("SITE_URL", "https://sellerone.vercel.app").rstrip("/"
 OG_IMAGE = SITE_URL + "/og-image.png"
 DEFAULT_DESC = "SellerOne: free label cropper and sorting tools for Meesho, Flipkart and Amazon sellers. Crop shipping label PDFs, sort by courier and SKU."
 SITEMAP = []  # (path, priority) collected for sitemap.xml
+PAGEMETA = {}  # fname -> (title, description), used for llms.txt
 
 
 def strip_tags(t):
@@ -173,6 +174,7 @@ def page(fname, title, active, hero, main, extra_head="", extra_body="", seo=Non
     robots = "noindex,follow" if seo.get("noindex") else "index,follow,max-image-preview:large"
     if not seo.get("noindex"):
         SITEMAP.append((fname, seo.get("priority", "0.6")))
+        PAGEMETA[fname] = (strip_tags(full_title), strip_tags(desc))
     html = f"""<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc_attr(full_title)}</title><meta name="description" content="{esc_attr(desc)}">
 <meta name="robots" content="{robots}"><link rel="canonical" href="{canon}"><meta name="theme-color" content="#3b6cf4">
@@ -510,6 +512,10 @@ ORG_LD = {
     "url": SITE_URL + "/",
     "logo": SITE_URL + "/logo-mark.svg",
     "email": "teamsellerone@gmail.com",
+    "description": "SellerOne builds free, simple tools for online sellers in India: a label cropper and sorter, a profit calculator, courier tracking and an AI selling assistant.",
+    "areaServed": "IN",
+    "knowsLanguage": "en-IN",
+    "sameAs": ["https://github.com/omjasoliya/sellerone"],
 }
 SITE_LD = {
     "@context": "https://schema.org",
@@ -974,6 +980,13 @@ page(
                 "@type": "WebApplication",
                 "name": "SellerOne AI Assistant",
                 "url": SITE_URL + "/assistant",
+                "description": "A free AI selling assistant for Indian online sellers: checks courier parcels, works out profit and price, answers label questions and reads a sales file (CSV, Excel or JSON) to show where to focus.",
+                "featureList": [
+                    "Track courier parcels and explain the status",
+                    "Work out profit per order and a safe selling price",
+                    "Answer label cropping and sorting questions",
+                    "Upload a sales file (CSV, Excel or JSON) for insights on where to focus sales and returns",
+                ],
                 "applicationCategory": "BusinessApplication",
                 "operatingSystem": "Any (web browser)",
                 "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
@@ -1017,7 +1030,17 @@ for _f, _t, _html in legal_pages.PAGES:
                     }
                 ]
                 if _f == "contact.html"
-                else []
+                else [
+                    {
+                        "@context": "https://schema.org",
+                        "@type": "AboutPage" if _f == "about.html" else "WebPage",
+                        "name": _t,
+                        "url": url_for(_f),
+                        "inLanguage": "en-IN",
+                        "isPartOf": {"@type": "WebSite", "name": "SellerOne", "url": SITE_URL + "/"},
+                    },
+                    crumbs_ld([("Home", "/"), (_t, "/" + _f[:-5])]),
+                ]
             ),
         },
     )
@@ -1201,7 +1224,7 @@ print("built")
 # ---------------------------------------------------------------- SITEMAP + ROBOTS
 import datetime as _dt
 
-_today = "2026-11-25"
+_today = _dt.date.today().isoformat()
 _rows = "".join(
     f"<url><loc>{url_for(f)}</loc><lastmod>{_today}</lastmod><changefreq>{'weekly' if f in ('index.html','blog.html') else 'monthly'}</changefreq><priority>{p}</priority></url>\n"
     for f, p in sorted(SITEMAP, key=lambda x: -float(x[1]))
@@ -1211,6 +1234,56 @@ open(os.path.join(OUT, "sitemap.xml"), "w").write(
     + _rows
     + "</urlset>\n"
 )
+# Search and AI crawlers are welcome on the public pages; only the private API is off limits.
+_BOTS = [
+    "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "anthropic-ai",
+    "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "Bingbot", "DuckDuckBot",
+    "Amazonbot", "cohere-ai", "MistralAI-User", "YouBot",
+]
+_rules = "".join(f"User-agent: {b}\nAllow: /\nDisallow: /api/\n\n" for b in _BOTS)
 open(os.path.join(OUT, "robots.txt"), "w").write(
-    f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITE_URL}/sitemap.xml\n"
+    f"User-agent: *\nAllow: /\nDisallow: /api/\n\n{_rules}Sitemap: {SITE_URL}/sitemap.xml\n"
 )
+
+# ---------------------------------------------------------------- llms.txt (a plain summary for AI assistants)
+def _line(f):
+    t, d = PAGEMETA[f]
+    return f"- [{t}]({url_for(f)}): {d}"
+
+_tools = ["labels.html", "meesho-label-crop.html", "flipkart-label-crop.html", "amazon-label-crop.html", "label-cropper.html", "meesho-profit-calculator.html", "courier-tracking.html", "assistant.html"]
+_guides = [A["slug"] + ".html" for A in seo_articles.ARTICLES]
+_about = ["about.html", "contact.html", "privacy.html", "terms.html", "disclaimer.html", "credits.html"]
+_intro = (
+    "# SellerOne\n\n"
+    "> SellerOne is a free website with simple tools for online sellers in India (Meesho, Flipkart, Amazon). "
+    "It crops shipping label PDFs, sorts Meesho labels by courier and SKU, works out profit per order, tracks courier parcels, "
+    "and has an AI selling assistant that can also read a sales file (CSV, Excel or JSON) and say where to focus. "
+    "Label PDFs are trimmed and sorted in the browser, and sales files for the assistant are read on the device with only a short summary of numbers sent. SellerOne is independent and not affiliated with any marketplace or courier.\n\n"
+)
+_sec = lambda h, fs: f"## {h}\n\n" + "\n".join(_line(f) for f in fs if f in PAGEMETA) + "\n\n"
+open(os.path.join(OUT, "llms.txt"), "w").write(
+    _intro + _sec("Tools", _tools) + _sec("Guides", _guides) + "## Optional\n\n" + "\n".join(_line(f) for f in _about if f in PAGEMETA)
+    + f"\n- [Full text of the main pages for AI assistants]({SITE_URL}/llms-full.txt)\n"
+)
+
+def _plain(h):
+    h = _re.sub(r"(?is)<(script|style|svg|nav|header|footer)[^>]*>.*?</\1>", " ", h)
+    h = _re.sub(r"(?i)</(p|li|h[1-6]|div|section|tr)>", "\n", h)
+    t = _re.sub(r"<[^>]+>", " ", h)
+    t = t.replace("&amp;", "&").replace("&middot;", "-").replace("&nbsp;", " ").replace("&#39;", "'").replace("&quot;", '"')
+    t = _re.sub(r" +([.,;:!?])", r"\1", _re.sub(r"[ \t]+", " ", t))
+    return _re.sub(r"\n\s*", "\n\n", t).strip()
+
+_TOOL_UI = {"labels.html", "courier-tracking.html", "meesho-profit-calculator.html", "assistant.html"}
+_full = [_intro.rstrip() + "\n"]
+for f in _tools + _guides + ["about.html"]:
+    if f not in PAGEMETA:
+        continue
+    m = _re.search(r"<main[^>]*>(.*?)</main>", open(os.path.join(OUT, f)).read(), _re.S) or _re.search(
+        r"<body[^>]*>(.*)</body>", open(os.path.join(OUT, f)).read(), _re.S
+    )
+    body = _plain(m.group(1))[:6000]
+    if f in _TOOL_UI:
+        body = PAGEMETA[f][1]  # interactive pages: the description reads better than the widget text
+    _full.append(f"\n---\n\n# {PAGEMETA[f][0]}\nURL: {url_for(f)}\n\n{body}\n")
+open(os.path.join(OUT, "llms-full.txt"), "w").write("".join(_full))
