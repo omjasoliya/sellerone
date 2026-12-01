@@ -33,3 +33,4 @@ site/robots.txt
 !site/google*.html
 site/llms.txt
 site/llms-full.txt
+site/site.webmanifest

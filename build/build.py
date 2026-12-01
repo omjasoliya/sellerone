@@ -180,7 +180,7 @@ def page(fname, title, active, hero, main, extra_head="", extra_body="", seo=Non
 <meta name="robots" content="{robots}"><link rel="canonical" href="{canon}"><meta name="theme-color" content="#3b6cf4">
 <meta property="og:type" content="{seo.get("og_type", "website")}"><meta property="og:site_name" content="SellerOne"><meta property="og:title" content="{esc_attr(full_title)}"><meta property="og:description" content="{esc_attr(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{OG_IMAGE}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc_attr(full_title)}"><meta name="twitter:description" content="{esc_attr(desc)}"><meta name="twitter:image" content="{OG_IMAGE}">
-<link rel="icon" type="image/svg+xml" href="logo-mark.svg">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/logo-mark.svg"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">{extra_head}{ldhtml}</head><body>
@@ -1233,6 +1233,25 @@ open(os.path.join(OUT, "sitemap.xml"), "w").write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + _rows
     + "</urlset>\n"
+)
+open(os.path.join(OUT, "site.webmanifest"), "w").write(
+    _json.dumps(
+        {
+            "name": "SellerOne",
+            "short_name": "SellerOne",
+            "description": "Free tools for online sellers in India: label cropper, profit calculator, courier tracking and an AI assistant.",
+            "start_url": "/",
+            "display": "browser",
+            "background_color": "#ffffff",
+            "theme_color": "#3b6cf4",
+            "icons": [
+                {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
+            ],
+        },
+        indent=1,
+    )
+    + "\n"
 )
 # Search and AI crawlers are welcome on the public pages; only the private API is off limits.
 _BOTS = [
