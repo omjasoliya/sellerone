@@ -55,9 +55,10 @@
     '<svg viewBox="0 0 44 26" width="30" height="18" aria-hidden="true"><rect x="1" y="3" width="26" height="14" rx="3" fill="#fff" stroke="#9db4f4" stroke-width="1.5"/><path d="M27 7h8l6 6v4H27z" fill="#3b6cf4"/><rect x="1" y="16" width="40" height="2.4" fill="#0c1030"/><circle class="w" cx="9" cy="20" r="3.4" fill="#0c1030"/><circle class="w" cx="21" cy="20" r="3.4" fill="#0c1030"/><circle class="w" cx="35" cy="20" r="3.4" fill="#0c1030"/></svg>';
 
   /* ---------- a small, safe text formatter: **bold**, `code`, lists, links, line breaks ---------- */
-  function inline(t) {
+  function inline(t, plain) {
     t = esc(t);
     t = t.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    if (plain) return t; // reports made from an uploaded file never contain clickable links
     t = t.replace(/\[([^\]]+)\]\((\/[a-z0-9\-\/#?=&.]*|https:\/\/[^\s)]+)\)/gi, function (m, txt, url) {
       var u = url.charAt(0) === '/' ? page(url.replace(/\/$/, '') || '/') : url;
       return (
@@ -90,7 +91,7 @@
     );
     return t;
   }
-  function fmtText(src) {
+  function fmtText(src, plain) {
     var lines = String(src).replace(/\r/g, '').split('\n'),
       out = '',
       l2 = null;
@@ -110,7 +111,7 @@
           out += '<' + tag + '>';
           l2 = tag;
         }
-        out += '<li>' + inline((ul || ol)[1]) + '</li>';
+        out += '<li>' + inline((ul || ol)[1], plain) + '</li>';
         return;
       }
       close();
@@ -118,7 +119,7 @@
         out += '<div class="gap"></div>';
         return;
       }
-      out += '<p>' + inline(l) + '</p>';
+      out += '<p>' + inline(l, plain) + '</p>';
     });
     close();
     return out;
@@ -764,7 +765,7 @@
       row.innerHTML =
         AV +
         '<div class="bub"><div class="txt">' +
-        fmtText(m.content) +
+        fmtText(m.content, m.plain) +
         (m.stopped
           ? '<p style="color:#8d97ab;font-size:13px;margin-top:6px">' +
             (m.stopped === 'err' ? 'The answer was cut short. Please try again.' : 'Stopped') +
@@ -773,7 +774,7 @@
         '</div>' +
         cardsHtml(m.cards) +
         uiHtml(m.ui) +
-        (m.err ? '' : actions(isLast && !m.local)) +
+        (m.err ? '' : actions(isLast && !m.local && !m.plain)) +
         '</div>';
     log.appendChild(row);
     return row;
@@ -1167,7 +1168,7 @@
     );
   }
 
-  function ask(mine) {
+  function ask(mine, req, statusText) {
     main.classList.remove('empty');
     stick = true;
     show(mine);
@@ -1176,7 +1177,7 @@
     row.innerHTML =
       AV +
       '<div class="bub"><div class="txt"></div><div class="as-cardslot"></div><div class="as-uislot"></div><div class="as-status">' +
-      statusHtml('Thinking…') +
+      statusHtml(statusText || 'Thinking…') +
       '</div></div>';
     log.appendChild(row);
     toBottom(false);
@@ -1188,7 +1189,7 @@
     var live = { text: '', cards: [], tools: [], ui: [], err: null, done: false };
     liveUi = live.ui;
     function paint() {
-      var h = fmtText(live.text);
+      var h = fmtText(live.text, !!req);
       if (live.text && !live.done) h = h.replace(/<\/(p|li)>(?![\s\S]*<\/(p|li)>)/, '<span class="cur"></span></$1>');
       txt.innerHTML = h;
       slot.innerHTML = cardsHtml(live.cards);
@@ -1246,6 +1247,9 @@
         live.tools = ev.tools || [];
         if (ev.cards) live.cards = ev.cards;
         if (ev.reply && !live.text) live.text = ev.reply;
+        if (ev.left != null)
+          live.text +=
+            '\n\nYou have ' + ev.left + ' file ' + (ev.left === 1 ? 'analysis' : 'analyses') + ' left this month.';
       } else if (ev.type === 'error' && ev.code === 'auth_required') {
         authFail = true;
       } else if (ev.type === 'error') {
@@ -1264,13 +1268,15 @@
       .slice(-12);
     var stopped = false,
       authFail = false;
-    return token()
-      .then(function (tk) {
-        return fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', authorization: tk ? 'Bearer ' + tk : '' },
-          body: JSON.stringify({ stream: true, messages: payload }),
-          signal: ctrl.signal,
+    return (req ? req(ctrl.signal) : Promise.resolve(null))
+      .then(function (p) {
+        return token().then(function (tk) {
+          return fetch(p ? p.url : '/api/chat', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', authorization: tk ? 'Bearer ' + tk : '' },
+            body: JSON.stringify(p ? p.body : { stream: true, messages: payload }),
+            signal: ctrl.signal,
+          });
         });
       })
       .then(function (r) {
@@ -1334,7 +1340,7 @@
           ctrl = null;
           setBusy(false);
           show(cur);
-          needSignIn(lastQ && lastQ.content);
+          needSignIn(lastQ && !lastQ.file && lastQ.content);
           return;
         }
         if (live.err && !live.text) m = { role: 'assistant', content: live.err, err: true };
@@ -1346,6 +1352,7 @@
             tools: live.tools,
             ui: live.ui.length ? live.ui : undefined,
             stopped: stopped ? 'user' : live.err ? 'err' : undefined,
+            plain: req ? true : undefined,
           };
         if (!m.content && !(m.cards && m.cards.length) && !(m.ui && m.ui.length)) {
           mine.messages.pop();
@@ -1393,6 +1400,106 @@
     fit();
     ask(cur);
   }
+  /* ---------- upload a sales file (the + button) ----------
+     The file is read here in the browser, inside a Web Worker. Only a small summary of numbers is sent to the assistant. */
+  var MAX_FILE = 5 * 1024 * 1024,
+    worker = null,
+    plus = $('#asPlus'),
+    fileIn = $('#asFile');
+  function readFile(f, signal) {
+    return new Promise(function (resolve, reject) {
+      var w;
+      try {
+        w = new Worker('insights-worker.js');
+      } catch (e) {
+        reject({ friendly: 'This browser cannot open files here. Please try another browser.' });
+        return;
+      }
+      worker = w;
+      var t = setTimeout(function () {
+        end();
+        reject({ friendly: 'This file took too long to read. Please try a smaller file.' });
+      }, 30000);
+      function end() {
+        clearTimeout(t);
+        w.terminate();
+        if (worker === w) worker = null;
+      }
+      signal.addEventListener('abort', function () {
+        end();
+        reject({ name: 'AbortError' });
+      });
+      w.onmessage = function (e) {
+        end();
+        var d = e.data || {};
+        if (d.ok) resolve(d.summary);
+        else reject({ friendly: d.error || 'We could not read this file.' });
+      };
+      w.onerror = function () {
+        end();
+        reject({ friendly: 'We could not read this file. Please check it and try again.' });
+      };
+      f.arrayBuffer().then(
+        function (buf) {
+          w.postMessage({ buffer: buf, name: f.name }, [buf]);
+        },
+        function () {
+          end();
+          reject({ friendly: 'We could not open this file.' });
+        }
+      );
+    });
+  }
+  function takeFile(f) {
+    if (busy || !f) return;
+    if (!user) {
+      needSignIn();
+      return;
+    }
+    if (!cur) {
+      cur = { id: uid(), updated: Date.now(), messages: [] };
+      chats.unshift(cur);
+    }
+    var name = String(f.name || 'file')
+      .replace(/[^\w.\- ()]/g, '')
+      .slice(0, 60);
+    cur.messages.push({ role: 'user', content: 'Please analyse my sales file: ' + name, file: true });
+    cur.updated = Date.now();
+    save();
+    ask(
+      cur,
+      function (signal) {
+        if (!f.size) return Promise.reject({ friendly: 'This file is empty.' });
+        if (f.size > MAX_FILE)
+          return Promise.reject({ friendly: 'This file is larger than 5 MB. Please export a smaller date range.' });
+        return readFile(f, signal).then(function (summary) {
+          return { url: '/api/insights', body: { summary: summary } };
+        });
+      },
+      'Reading your file…'
+    );
+  }
+  plus.addEventListener('click', function () {
+    if (busy) return;
+    if (!user) {
+      needSignIn();
+      return;
+    }
+    fileIn.click();
+  });
+  fileIn.addEventListener('change', function () {
+    var f = fileIn.files && fileIn.files[0];
+    fileIn.value = '';
+    takeFile(f);
+  });
+  ['dragover', 'drop'].forEach(function (n) {
+    main.addEventListener(n, function (e) {
+      if (!e.dataTransfer || Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') < 0) return;
+      e.preventDefault();
+      if (n === 'drop') takeFile(e.dataTransfer.files && e.dataTransfer.files[0]);
+    });
+  });
+
   function regenerate() {
     if (busy || !cur) return;
     while (
@@ -1407,6 +1514,10 @@
   }
   function stop() {
     if (ctrl) ctrl.abort();
+    if (worker) {
+      worker.terminate();
+      worker = null;
+    }
   }
 
   /* ---------- sidebar open/close ---------- */

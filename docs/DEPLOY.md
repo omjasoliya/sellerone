@@ -37,3 +37,14 @@ and a search without a valid Google login gets 401.
 
 - Meesho or Flipkart may block datacenter addresses. If every search returns nothing, that is the cause, not a bug.
 - Rotate keys by changing them in Vercel and in `.env.local`; never commit them.
+
+## Sales file insights (the + button in the assistant)
+
+The file is read in the visitor's browser (`site/insights-core.js`, run in a Web Worker). Only a short summary of numbers goes to
+`api/insights.js`, which checks it field by field, counts it against a **10 per month** allowance and asks the AI with no tools.
+
+One-time setup: run the last section of `docs/supabase-setup.sql` ("Sales file insights") in the Supabase SQL editor. It creates
+the two counter tables and the `use_insight()` / `refund_insight()` functions. Until it is run the feature refuses requests
+(it never fails open), so nobody can use it for free. No new environment variables are needed.
+
+Tests: `npm test` covers the reader (including hostile files) and the endpoint (limits, refunds, fail-closed).

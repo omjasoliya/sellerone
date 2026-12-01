@@ -40,7 +40,7 @@ clean_urls = {
 }
 (D / "vercel.json").write_text(json.dumps({
     **clean_urls,
-    "trailingSlash": False, "functions": {"api/chat.js": {"maxDuration": 30}, "api/tool.js": {"maxDuration": 25}, "api/search.js": {"maxDuration": 60}},
+    "trailingSlash": False, "functions": {"api/chat.js": {"maxDuration": 30}, "api/tool.js": {"maxDuration": 25}, "api/search.js": {"maxDuration": 60}, "api/insights.js": {"maxDuration": 45}},
     "headers": [
         {"source": "/vendor/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]},
         {"source": "/(.*)", "headers": [{"key": "X-Content-Type-Options", "value": "nosniff"},

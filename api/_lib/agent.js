@@ -352,7 +352,7 @@ const tidy = s =>
 async function runAgent(history) {
   const msgs = (Array.isArray(history) ? history : [])
     .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
-    .map(m => ({ role: m.role, content: m.content.trim().slice(0, 800) }))
+    .map(m => ({ role: m.role, content: m.content.trim().slice(0, m.role === 'assistant' ? 2500 : 800) }))
     .filter(m => m.content)
     .slice(-12);
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') {
@@ -603,7 +603,7 @@ const STATUS = {
 async function runAgentStream(history, emit, signal) {
   const msgs = (Array.isArray(history) ? history : [])
     .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
-    .map(m => ({ role: m.role, content: m.content.trim().slice(0, 800) }))
+    .map(m => ({ role: m.role, content: m.content.trim().slice(0, m.role === 'assistant' ? 2500 : 800) }))
     .filter(m => m.content)
     .slice(-12);
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') {
@@ -745,4 +745,4 @@ async function runTool(name, args) {
   return { error: 'Unknown tool' };
 }
 
-module.exports = { runAgent, runAgentStream, runTool, findIds, readParcel, SYSTEM };
+module.exports = { runAgent, runAgentStream, runTool, findIds, readParcel, SYSTEM, callLLMStream };

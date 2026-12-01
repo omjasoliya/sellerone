@@ -2,6 +2,15 @@
 const { spawn } = require('child_process');
 const path = require('path');
 
+// sales-file tests need no AI stand-in: run them first
+for (const f of ['insights.js', 'insights_api.js']) {
+  const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, f)], { stdio: 'inherit' });
+  if (r.status !== 0) {
+    console.log('\n' + f + ': FAILED');
+    process.exit(1);
+  }
+}
+
 const mock = spawn(process.execPath, [path.join(__dirname, 'mock_llm.js')], { stdio: 'ignore' });
 setTimeout(() => {
   const t = spawn(process.execPath, [path.join(__dirname, 'agent_test.js')], { stdio: ['ignore', 'pipe', 'inherit'] });

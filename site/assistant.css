@@ -1931,3 +1931,33 @@ body.sg-open {
 .gbtn[hidden] {
   display: none;
 }
+
+/* upload a sales file: the + button */
+.asx-plus {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -4px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--blue);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.asx-plus:hover {
+  background: var(--soft);
+  border-color: var(--blue);
+}
+.asx-plus:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.asx-box.busy .asx-plus {
+  opacity: 0.45;
+  pointer-events: none;
+}

@@ -126,6 +126,19 @@ def main():
                     check(True, "Analyzer returns results (live)")
                 except Exception:
                     check(False, "Analyzer returns results (live)")
+            # assistant: the + upload button is there, takes only csv / excel / json, and the file-reader files are served
+            apg = browser.new_page(viewport={"width": 390, "height": 844})
+            apg.goto(f"{BASE}/assistant.html", wait_until="domcontentloaded")
+            check(apg.locator("#asPlus").is_visible(), "assistant has the + upload button")
+            accept = apg.get_attribute("#asFile", "accept") or ""
+            check(
+                all(x in accept for x in (".csv", ".xlsx", ".json")) and ".exe" not in accept,
+                "upload accepts only csv, excel and json",
+            )
+            for f in ("insights-worker.js", "insights-core.js"):
+                check(urllib.request.urlopen(f"{BASE}/{f}", timeout=5).status == 200, f"{f} is served")
+            apg.close()
+
             # mobile menu: opens fully (not clipped or covered) on every page at phone and tablet widths
             for w, h in ((360, 740), (390, 844), (768, 1024)):
                 mctx = browser.new_context(viewport={"width": w, "height": h}, has_touch=True, is_mobile=True)
