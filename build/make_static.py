@@ -35,7 +35,9 @@ pages = sorted(f.stem for f in D.glob("*.html") if f.stem != "index" and not f.s
 clean_urls = {
     "cleanUrls": False,
     "redirects": [{"source": "/index.html", "destination": "/", "permanent": True}]
-    + [{"source": f"/{n}.html", "destination": f"/{n}", "permanent": True} for n in pages],
+    + [{"source": f"/{n}.html", "destination": f"/{n}", "permanent": True} for n in pages]
+    + [{"source": "/product-title-generator", "destination": "/ai-listing-writer", "permanent": True},
+       {"source": "/product-title-generator.html", "destination": "/ai-listing-writer", "permanent": True}],
     "rewrites": [{"source": f"/{n}", "destination": f"/{n}.html"} for n in pages],
 }
 (D / "vercel.json").write_text(json.dumps({

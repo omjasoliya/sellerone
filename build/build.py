@@ -97,7 +97,7 @@ NAV = [
     ("Home", "index.html"),
     ("Labels", "labels.html"),
     ("Profit", "meesho-profit-calculator.html"),
-    ("Listing", "product-title-generator.html"),
+    ("AI Listing", "ai-listing-writer.html"),
     ("Track", "courier-tracking.html"),
     ("Assistant", "assistant.html"),
     ("Analyzer", "app.html"),
@@ -126,7 +126,7 @@ def footer():
     )
     return f"""<footer><div class="wrap"><div class="f-grid">
 <div class="f-brand"><a class="logo" href="index.html" aria-label="SellerOne home"><img src="logo.svg" alt="SellerOne" width="160" height="38"></a><p>Free label cropper and sorting tools for online sellers. Crop shipping label PDFs, sort Meesho labels by courier and SKU, and compare competitor prices.</p></div>
-{col("Tools",[("Label Cropper","labels.html"),("Pickup Sorting","labels.html"),("SKU Sorting","labels.html"),("Profit Calculator","meesho-profit-calculator.html"),("Listing Writer","product-title-generator.html"),("Courier Tracking","courier-tracking.html"),("AI Assistant","assistant.html"),("Analyzer","app.html")])}
+{col("Tools",[("Label Cropper","labels.html"),("Pickup Sorting","labels.html"),("SKU Sorting","labels.html"),("Profit Calculator","meesho-profit-calculator.html"),("AI Listing Writer","ai-listing-writer.html"),("Courier Tracking","courier-tracking.html"),("AI Assistant","assistant.html"),("Analyzer","app.html")])}
 {col("Label crop",[("Meesho label crop","meesho-label-crop.html"),("Flipkart label crop","flipkart-label-crop.html"),("Amazon label crop","amazon-label-crop.html"),("Label cropper","label-cropper.html")])}
 {col("Learn",[("Blog","blog.html"),("How it works","index.html#how"),("Questions","index.html#faq"),("About","about.html")])}
 {col("Legal",[("Contact","contact.html"),("Privacy Policy","privacy.html"),("Terms of Service","terms.html"),("Disclaimer","disclaimer.html"),("Credits","credits.html")])}
@@ -1118,7 +1118,7 @@ page(
 # ---------------------------------------------------------------- LISTING WRITER
 LW_FAQ = [
     (
-        "What does the listing writer make?",
+        "What does the AI Listing Writer make?",
         "Three title options, bullet points (for Flipkart and Amazon), a plain-text description and a list of search words, written for the marketplace you pick. You can write in English, Hinglish or Hindi.",
     ),
     (
@@ -1160,8 +1160,8 @@ def _lw_seg(name, items, sel):
     )
 
 
-LW_HERO = """<div class="page-hero lw-hero"><span class="tag">Free listing writer</span><h1>Product titles and descriptions that <em>sell</em></h1>
-<p>Tell us about your product. Get titles, bullet points, a description and search words for Meesho, Flipkart or Amazon, in English, Hinglish or Hindi.</p></div>"""
+LW_HERO = """<div class="page-hero lw-hero"><span class="tag">Free AI listing writer</span><h1>AI Listing Writer for <em>Meesho, Flipkart &amp; Amazon</em></h1>
+<p>Tell us about your product. Get product titles, bullet points, a description and search words in seconds, in English, Hinglish or Hindi.</p></div>"""
 LW_MAIN = f"""<section class="lw"><div class="lw-wrap">
 <form class="lw-form" id="lwForm" data-app novalidate>
  <div class="lw-card"><h2><span class="lw-n">1</span>Where will you sell?</h2>
@@ -1184,39 +1184,39 @@ LW_MAIN = f"""<section class="lw"><div class="lw-wrap">
   <ul><li>Three title options with a length check</li><li>Bullet points for Flipkart and Amazon</li><li>A clear description without risky claims</li><li>Search words buyers type</li></ul></div>
 </div>
 </div></section>"""
-LW_PROSE = f"""<section class="legal"><div class="wrap legal-wrap"><h2>A simple way to write better listings</h2>
-<p>A good title says what the product is first, then the details a buyer searches for: material, colour, size and who it is for. A good description is short, true and easy to read on a phone. This writer follows that pattern for you and keeps each title within a sensible length for the marketplace you choose.</p>
+LW_PROSE = f"""<section class="legal"><div class="wrap legal-wrap"><h2>Write better product listings with AI</h2>
+<p>A good title says what the product is first, then the details a buyer searches for: material, colour, size and who it is for. A good description is short, true and easy to read on a phone. The AI Listing Writer follows that pattern for you and keeps each title within a sensible length for the marketplace you choose.</p>
 <p>Working out your price too? Use the <a href="meesho-profit-calculator.html">profit calculator</a>, then prepare parcels with the <a href="labels.html">label cropper</a>.</p></div></section>
-<section class="sec" style="background:var(--soft)"><div class="wrap center"><span class="tag">Questions</span><h2 class="h2 reveal">Listing writer: common questions</h2>{faq_html(LW_FAQ)}</div></section>"""
+<section class="sec" style="background:var(--soft)"><div class="wrap center"><span class="tag">Questions</span><h2 class="h2 reveal">AI Listing Writer: common questions</h2>{faq_html(LW_FAQ)}</div></section>"""
 LW_MODAL = SG_MODAL.replace(
     "Sign in with Google to compare listings on Meesho and Flipkart.",
     "Sign in with Google to write your listing for free.",
 )
 page(
-    "product-title-generator.html",
-    "Product title and description generator",
-    "product-title-generator.html",
+    "ai-listing-writer.html",
+    "AI Listing Writer",
+    "ai-listing-writer.html",
     LW_HERO,
     LW_MAIN + LW_PROSE + LW_MODAL,
     '<link rel="stylesheet" href="listing.css"><link rel="stylesheet" href="signin.css">',
     '<script src="vendor/supabase.min.js"></script><script src="config.js"></script><script src="signin.js"></script><script src="listing.js"></script>',
     seo={
-        "title": "Product Title & Description Generator for Meesho, Flipkart, Amazon | SellerOne",
-        "desc": "Free AI product title and description writer for Meesho, Flipkart and Amazon sellers. Get title options, bullet points and search words in English, Hinglish or Hindi.",
+        "title": "AI Listing Writer: Product Title & Description Generator | SellerOne",
+        "desc": "Free AI listing writer for Meesho, Flipkart and Amazon sellers. Generate product titles, descriptions, bullet points and search words in English, Hinglish or Hindi.",
         "priority": "0.9",
         "ld": [
             {
                 "@context": "https://schema.org",
                 "@type": "WebApplication",
-                "name": "SellerOne Listing Writer",
-                "url": SITE_URL + "/product-title-generator",
+                "name": "SellerOne AI Listing Writer",
+                "url": SITE_URL + "/ai-listing-writer",
                 "applicationCategory": "BusinessApplication",
                 "operatingSystem": "Any (web browser)",
                 "description": "Writes product titles, bullet points, descriptions and search words for Meesho, Flipkart and Amazon listings in English, Hinglish or Hindi.",
                 "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
                 "inLanguage": "en-IN",
             },
-            crumbs_ld([("Home", "/"), ("Listing writer", "/product-title-generator")]),
+            crumbs_ld([("Home", "/"), ("AI Listing Writer", "/ai-listing-writer")]),
             faq_ld(LW_FAQ),
         ],
     },
@@ -1378,7 +1378,7 @@ def _line(f):
     t, d = PAGEMETA[f]
     return f"- [{t}]({url_for(f)}): {d}"
 
-_tools = ["labels.html", "meesho-label-crop.html", "flipkart-label-crop.html", "amazon-label-crop.html", "label-cropper.html", "meesho-profit-calculator.html", "product-title-generator.html", "courier-tracking.html", "assistant.html"]
+_tools = ["labels.html", "meesho-label-crop.html", "flipkart-label-crop.html", "amazon-label-crop.html", "label-cropper.html", "meesho-profit-calculator.html", "ai-listing-writer.html", "courier-tracking.html", "assistant.html"]
 _guides = [A["slug"] + ".html" for A in seo_articles.ARTICLES]
 _about = ["about.html", "contact.html", "privacy.html", "terms.html", "disclaimer.html", "credits.html"]
 _intro = (
@@ -1402,7 +1402,7 @@ def _plain(h):
     t = _re.sub(r" +([.,;:!?])", r"\1", _re.sub(r"[ \t]+", " ", t))
     return _re.sub(r"\n\s*", "\n\n", t).strip()
 
-_TOOL_UI = {"product-title-generator.html", "labels.html", "courier-tracking.html", "meesho-profit-calculator.html", "assistant.html"}
+_TOOL_UI = {"ai-listing-writer.html", "labels.html", "courier-tracking.html", "meesho-profit-calculator.html", "assistant.html"}
 _full = [_intro.rstrip() + "\n"]
 for f in _tools + _guides + ["about.html"]:
     if f not in PAGEMETA:
