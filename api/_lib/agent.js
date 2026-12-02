@@ -745,4 +745,4 @@ async function runTool(name, args) {
   return { error: 'Unknown tool' };
 }
 
-module.exports = { runAgent, runAgentStream, runTool, findIds, readParcel, SYSTEM, callLLMStream };
+module.exports = { runAgent, runAgentStream, runTool, findIds, readParcel, SYSTEM, callLLMStream, callLLM };

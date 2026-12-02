@@ -3,7 +3,7 @@ const { spawn } = require('child_process');
 const path = require('path');
 
 // sales-file tests need no AI stand-in: run them first
-for (const f of ['insights.js', 'insights_api.js']) {
+for (const f of ['insights.js', 'insights_api.js', 'listing.js']) {
   const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, f)], { stdio: 'inherit' });
   if (r.status !== 0) {
     console.log('\n' + f + ': FAILED');
