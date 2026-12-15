@@ -139,6 +139,7 @@ SITE_URL = os.environ.get("SITE_URL", "https://sellerone.vercel.app").rstrip("/"
 OG_IMAGE = SITE_URL + "/og-image.png"
 DEFAULT_DESC = "SellerOne: free label cropper and sorting tools for Meesho, Flipkart and Amazon sellers. Crop shipping label PDFs, sort by courier and SKU."
 SITEMAP = []  # (path, priority) collected for sitemap.xml
+MOTION_SKIP = {"labels.html", "assistant.html", "app.html", "meesho-profit-calculator.html", "courier-tracking.html", "ai-listing-writer.html"}
 PAGEMETA = {}  # fname -> (title, description), used for llms.txt
 
 
@@ -176,7 +177,14 @@ def page(fname, title, active, hero, main, extra_head="", extra_body="", seo=Non
     if not seo.get("noindex"):
         SITEMAP.append((fname, seo.get("priority", "0.6")))
         PAGEMETA[fname] = (strip_tags(full_title), strip_tags(desc))
-    html = f"""<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    motion = fname not in MOTION_SKIP and not seo.get("appbar") and not seo.get("noindex")
+    motion_attr = " data-motion" if motion else ""
+    motion_js = (
+        '<script defer src="vendor/gsap.min.js"></script><script defer src="vendor/ScrollTrigger.min.js"></script><script defer src="vendor/lenis.min.js"></script><script defer src="motion.js"></script>'
+        if motion
+        else ""
+    )
+    html = f"""<!doctype html><html lang="en-IN"{motion_attr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc_attr(full_title)}</title><meta name="description" content="{esc_attr(desc)}">
 <meta name="robots" content="{robots}"><link rel="canonical" href="{canon}"><meta name="theme-color" content="#3b6cf4">
 <meta property="og:type" content="{seo.get("og_type", "website")}"><meta property="og:site_name" content="SellerOne"><meta property="og:title" content="{esc_attr(full_title)}"><meta property="og:description" content="{esc_attr(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{OG_IMAGE}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_IN">
@@ -185,7 +193,7 @@ def page(fname, title, active, hero, main, extra_head="", extra_body="", seo=Non
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">{extra_head}{ldhtml}</head><body>
-{header_app(active) if seo.get('appbar') else header(active, hero)}{main}{footer()}{'' if seo.get('appbar') else AI_FAB}<script src="app.js"></script>{extra_body}</body></html>"""
+{header_app(active) if seo.get('appbar') else header(active, hero)}{main}{footer()}{'' if seo.get('appbar') else AI_FAB}<script src="app.js"></script>{extra_body}{motion_js}</body></html>"""
     open(os.path.join(OUT, fname), "w").write(html)
 
 
@@ -1314,7 +1322,8 @@ open(os.path.join(OUT, "app.js"), "w").write("""
   window.addEventListener('resize',function(){if(window.innerWidth>960)menu(false)});
   m.addEventListener('click',function(e){if(e.target.closest('a'))menu(false)})}
  // reveal on scroll
- if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});$('.reveal').forEach(function(el){io.observe(el)})}else{$('.reveal').forEach(function(el){el.classList.add('in')})}
+ var mo=document.documentElement.hasAttribute('data-motion')&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+ if(mo){setTimeout(function(){if(!window.S1Motion)$('.reveal').forEach(function(el){el.classList.add('in')})},3500)}else if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});$('.reveal').forEach(function(el){io.observe(el)})}else{$('.reveal').forEach(function(el){el.classList.add('in')})}
  // accordion on home
  $('.acc .it').forEach(function(it){it.addEventListener('click',function(){$('.acc .it').forEach(function(x){x.classList.remove('on')});it.classList.add('on')})});
  // tabs
