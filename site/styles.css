@@ -2834,3 +2834,29 @@ footer .logo img {
   display: inline-block;
   padding: 5px 0;
 }
+
+/* phones: links, FAQ rows and breadcrumbs big enough for a thumb (about 44px) */
+@media (max-width: 960px) {
+  .nav .logo,
+  .f-brand .logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .f-grid li {
+    margin-bottom: 0;
+  }
+  .f-grid li a {
+    padding: 12px 0;
+  }
+  .faq summary {
+    min-height: 48px;
+    align-items: center;
+    padding: 6px 0;
+  }
+  .crumbs a {
+    display: inline-block;
+    padding: 12px 6px;
+    margin: -12px -6px;
+  }
+}

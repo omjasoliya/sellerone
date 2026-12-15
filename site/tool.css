@@ -1268,3 +1268,11 @@
     padding: 28px 16px;
   }
 }
+
+/* phones: the example searches are easy to tap */
+@media (max-width: 760px) {
+  .ap-eg button {
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+}

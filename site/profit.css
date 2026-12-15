@@ -737,3 +737,21 @@
     display: none;
   }
 }
+
+/* phones: every choice is a full-size tap target */
+@media (max-width: 760px) {
+  .pc-seg button,
+  .pc-chip {
+    min-height: 44px;
+  }
+  .pc-adv summary,
+  .pc-det summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .pc-link {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+}

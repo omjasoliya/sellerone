@@ -34,8 +34,8 @@
   font-size: 14px;
 }
 .appbar .burger {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
 }
 
 /* ---- the app: edge to edge, as tall as the screen ---- */
@@ -1960,4 +1960,18 @@ body.sg-open {
 .asx-box.busy .asx-plus {
   opacity: 0.45;
   pointer-events: none;
+}
+
+/* phones: the small round buttons grow to a comfortable 44px */
+@media (max-width: 760px) {
+  .asx-bar .tg,
+  .asx-bar .newtop,
+  .asx-plus,
+  .asx-send {
+    width: 44px;
+    height: 44px;
+  }
+  .asx-bar .newtop {
+    min-width: 44px;
+  }
 }
