@@ -1,6 +1,6 @@
 """Serves index.html and /api/search?q=...  Run: python server.py  -> http://localhost:8765"""
 
-import hashlib, hmac, json, os, re, threading
+import hashlib, hmac, json, os, re, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, urlencode
@@ -30,7 +30,6 @@ TYPES = {
     ".ico": "image/x-icon",
     ".woff2": "font/woff2",
 }
-LOCK = threading.Lock()  # one browser run at a time (shared profile)
 CANCEL = threading.Event()  # set when a newer search wants the browser
 PDF_SLOTS = threading.BoundedSemaphore(2)  # at most two PDFs processed at once
 
@@ -55,6 +54,42 @@ SB_KEY = os.environ.get(
 )  # public by design
 COOKIE = "sellerone_access"
 TOKEN = hashlib.sha256(("sellerone:" + ACCESS_KEY).encode()).hexdigest() if ACCESS_KEY else ""
+# Searches that may run at the same time: two on the shared server (each needs about 150 MB), one on your own machine,
+# where a newer search replaces the running one.
+LOCK = threading.BoundedSemaphore(2) if PUBLIC else threading.Lock()
+
+HEALTH = {}  # marketplace -> "ok" | "fail", plus "checked" (unix time): result of the last self-test
+HEALTH_EVERY = 12 * 3600
+
+
+def check_health():
+    """One small search per marketplace. "fail" means sellers would get little or nothing, e.g. after a page change."""
+    for platform in scraper.PLATFORMS:
+        ok = False
+        for attempt in range(2):
+            try:
+                with LOCK:
+                    rows, _ = scraper.scrape_many(["cotton kurti"], limit=20, attempts=1, platform=platform)
+                ok = sum(1 for r in rows if r.get("price") and r.get("title")) >= 10
+                if platform == "flipkart":
+                    ok = ok and any(r.get("rating") for r in rows)
+            except Exception as e:
+                print("health check error:", platform, repr(e)[:200], flush=True)
+            if ok:
+                break
+            if attempt == 0:
+                time.sleep(60)  # one retry, so a single slow page does not raise a false alarm
+        HEALTH[platform] = "ok" if ok else "fail"
+        if not ok:
+            print("HEALTH FAIL:", platform, flush=True)
+    HEALTH["checked"] = int(time.time())
+
+
+def _health_loop():
+    time.sleep(30)
+    while True:
+        check_health()
+        time.sleep(HEALTH_EVERY)
 
 
 def _load_env():
@@ -175,6 +210,7 @@ class H(BaseHTTPRequestHandler):
                         "lightpanda": scraper.LP_BIN.exists(),
                         "pdf": labeltrim is not None,
                         "private": bool(ACCESS_KEY),
+                        "search": HEALTH,
                     }
                 ).encode(),
                 "application/json",
@@ -575,4 +611,6 @@ if __name__ == "__main__":
         f"SellerOne running on http://{HOST}:{PORT}" + ("  (private: access key required)" if ACCESS_KEY else ""),
         flush=True,
     )
+    if PUBLIC:
+        threading.Thread(target=_health_loop, daemon=True).start()
     ThreadingHTTPServer((HOST, PORT), H).serve_forever()

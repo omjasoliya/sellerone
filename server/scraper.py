@@ -4,6 +4,7 @@ Lightpanda has no layout engine, so Meesho's scroll-to-load never fires; later b
 are requested from inside the page instead."""
 
 import csv, html as htmllib, json, re, subprocess, sys, time
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -280,6 +281,57 @@ def _search_flipkart(query, want, wait=6, on_step=None):
     return rows[:want]
 
 
+# Flipkart leaves ratings off many search cards (fashion especially); each product's own page carries them.
+FK_RATE_TOP = 12  # listings per search that get a rating looked up
+FK_RATE_SECONDS = 20  # total time spent on that, so the whole search stays well inside the website's 60 s limit
+_RATINGS = {}  # product url -> (time read, rating, number of ratings)
+
+
+def parse_fk_rating(doc):
+    """(rating, number of ratings) from a Flipkart product page's structured data, or ("", "")."""
+    m = re.search(r'"aggregateRating"\s*:\s*\{([^}]*)\}', doc)
+    if not m:
+        return "", ""
+    val = re.search(r'"ratingValue"\s*:\s*"?([\d.]+)', m[1])
+    n = re.search(r'"ratingCount"\s*:\s*"?(\d+)', m[1])
+    if not val or not 0 < float(val[1]) <= 5:
+        return "", ""
+    return f"{float(val[1]):.1f}", f"{int(n[1]):,}" if n else ""
+
+
+def _fk_rating(url):
+    hit = _RATINGS.get(url)
+    if hit and time.time() - hit[0] < 86400:
+        return hit[1], hit[2]
+    doc = _fk_fetch(url, 4000)
+    rating, count = parse_fk_rating(doc)
+    if rating:
+        if len(_RATINGS) > 3000:
+            _RATINGS.clear()
+        _RATINGS[url] = (time.time(), rating, count)
+    return rating, count
+
+
+def add_flipkart_ratings(rows, query, deadline, on_step=None, on_rows=None):
+    """Fills in missing ratings for the first matching listings, two pages at a time, until the deadline."""
+    todo = sorted((r for r in rows if not r["rating"]), key=lambda r: not relevant(r, query))[:FK_RATE_TOP]
+    for i in range(0, len(todo), 2):
+        if time.time() > deadline - 3:  # a page takes about 2.5 s
+            break
+        if on_step:
+            on_step(f"{query}: checking ratings, {i} of {len(todo)}")
+        pair = todo[i : i + 2]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            jobs = [pool.submit(_fk_rating, r["url"]) for r in pair]
+        for r, job in zip(pair, jobs):
+            try:
+                r["rating"], r["reviews"] = job.result()
+            except Exception:
+                pass  # one slow or missing page must not fail the search
+        if on_rows:
+            on_rows()
+
+
 def _stem(w):
     return re.sub(r"s$", "", w) if len(w) > 3 else w
 
@@ -309,6 +361,8 @@ def scrape_many(queries, limit=20, attempts=3, on_step=None, on_rows=None, platf
         return list(seen.values())
 
     out, report = [], {}
+    rate_time = FK_RATE_SECONDS  # shared by all queries in this request
+    started = time.time()
     for qi, q in enumerate(queries, 1):
         pre = f"({qi}/{len(queries)}) {q}" if len(queries) > 1 else q
         best, log = [], []
@@ -331,6 +385,12 @@ def scrape_many(queries, limit=20, attempts=3, on_step=None, on_rows=None, platf
                 partial(dedup(out + best))  # let the page show results early
             if len(best) >= min(limit, 20) or (same and i > 0):
                 break
+        if platform == "flipkart" and best and rate_time > 3:
+            partial(dedup(out + best))
+            began = time.time()
+            stop = min(began + rate_time, started + 40)  # never push a long search past the website's limit
+            add_flipkart_ratings(best, q, stop, on_step=step, on_rows=lambda: partial(dedup(out + best)))
+            rate_time -= time.time() - began
         step(f"{pre}: {len(best)} found")
         report[q] = {"scraped": len(best), "relevant": sum(relevant(r, q) for r in best), "steps": log}
         out += best

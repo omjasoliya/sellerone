@@ -401,7 +401,13 @@
           ? ' · no exact matches for “' + esc(terms.join(', ')) + '”, showing everything found'
           : hidden && $('#m').value !== 'off'
             ? ' · ' + hidden + ' hidden by matching<a id="sa">Show all</a>'
-            : '')
+            : '') +
+        (PLAT === 'flipkart' &&
+        rows.some(function (r) {
+          return !r.rating;
+        })
+          ? ' · Flipkart ratings are shown where we could find them'
+          : '')
       : '';
     var sa = $('#sa');
     if (sa)
@@ -523,6 +529,7 @@
     b.className = 'ap-banner' + (m ? ' show' : '');
   }
   /* loader: plain-language lines that follow the real stages */
+  var RATING_TEXT = 'Your results are ready. Adding Flipkart ratings for the top ones…';
   var L = { stage: 1, partial: false, qi: 1, n: 1, q: '' };
   function say(t) {
     var el = $('#say');
@@ -556,6 +563,10 @@
       L.stage = 3;
     }
     say(lineFor());
+    if (/checking ratings/i.test(msg)) {
+      L.rating = true;
+      $('#moret').textContent = RATING_TEXT;
+    } else L.rating = false;
   }
   function onPartial(rows) {
     ALL = rows;
@@ -563,8 +574,9 @@
     setState('is-partial');
     render();
     var k = (window.__out || []).length;
-    $('#moret').textContent =
-      'Here are the first ' + k + ' result' + (k === 1 ? '' : 's') + '. We’re still looking for more…';
+    $('#moret').textContent = L.rating
+      ? RATING_TEXT
+      : 'Here are the first ' + k + ' result' + (k === 1 ? '' : 's') + '. We’re still looking for more…';
   }
   function startLoad(n, qs) {
     setState('is-busy');
@@ -723,12 +735,40 @@
 
   /* ---------- marketplace picker: a menu inside the search bar ---------- */
   var LOGO = { meesho: 'mk-meesho.png', flipkart: 'mk-flipkart.png' };
+  // a daily self-test on the search server says whether each marketplace is working
+  var HEALTH = {};
+  function showHealth() {
+    var box = $('#apHealth'),
+      bad = HEALTH[PLAT] === 'fail';
+    if (!box) {
+      if (!bad || !$('#results')) return;
+      box = document.createElement('p');
+      box.id = 'apHealth';
+      box.className = 'ap-alert';
+      box.setAttribute('role', 'status');
+      $('#results').insertBefore(box, $('#results').firstChild);
+    }
+    box.hidden = !bad;
+    if (bad)
+      box.textContent =
+        NAMES[PLAT] + ' search is having trouble right now, so results may be missing. Please try again later.';
+  }
+  fetch('/api/search?health=1')
+    .then(function (r) {
+      return r.json();
+    })
+    .then(function (j) {
+      HEALTH = j.search || {};
+      showHealth();
+    })
+    .catch(function () {});
   function setPlat(p, quiet) {
     if (!NAMES[p]) return;
     PLAT = p;
     try {
       localStorage.setItem('plat', JSON.stringify(p));
     } catch (e) {}
+    showHealth();
     $('#mkImg').src = LOGO[p];
     $('#mkName').textContent = NAMES[p];
     document.querySelectorAll('#mkMenu li').forEach(function (o) {

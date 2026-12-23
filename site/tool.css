@@ -1276,3 +1276,14 @@
     padding: 8px 10px;
   }
 }
+
+/* shown when the daily self-test says a marketplace is not working */
+.ap-alert {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  border: 1px solid #f0c36d;
+  border-radius: 10px;
+  background: #fff6e0;
+  color: #6b4700;
+  font-size: 14px;
+}

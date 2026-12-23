@@ -1,0 +1,25 @@
+# Once a day, ask the live site whether Meesho and Flipkart search passed their self-test.
+# A failed run makes GitHub email the repository owner.
+name: Analyzer health
+
+on:
+  schedule:
+    - cron: '30 3 * * *' # 9:00 in India
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sS --max-time 30 --retry 2 https://sellerone.vercel.app/api/search?health=1 -o health.json
+          cat health.json
+          python3 -c '
+          import json, sys, time
+          s = json.load(open("health.json")).get("search") or {}
+          bad = [k for k in ("meesho", "flipkart") if s.get(k) != "ok"]
+          if time.time() - s.get("checked", 0) > 26 * 3600: bad.append("no recent self-test")
+          sys.exit("Problem: " + ", ".join(bad) if bad else 0)
+          '
