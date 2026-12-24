@@ -163,17 +163,46 @@ def url_for(fname):
 AI_FAB = '<a class="ai-fab" href="assistant.html" aria-label="Ask the SellerOne AI assistant"><span class="halo" aria-hidden="true"></span><span class="core"><img src="logo-mark.svg" width="38" height="38" alt=""></span><span class="tip">Ask SellerOne AI</span></a>'
 
 
+UPDATED = "2026-12-24"  # date the page content last changed; bump it when you edit pages
+
+
+def dated_ld(ld, fname, title, desc):
+    """Every indexable page says when it was updated and where it sits (WebPage + breadcrumb)."""
+    kinds = {x.get("@type") for x in ld}
+    pages = [x for x in ld if x.get("@type") in ("WebPage", "AboutPage", "ContactPage")]
+    for x in pages:
+        x["dateModified"] = UPDATED
+    if not pages and "BlogPosting" not in kinds:
+        ld.append(
+            {
+                "@context": "https://schema.org",
+                "@type": "WebPage",
+                "name": strip_tags(title),
+                "description": strip_tags(desc),
+                "url": url_for(fname),
+                "dateModified": UPDATED,
+                "inLanguage": "en-IN",
+            }
+        )
+    if "BreadcrumbList" not in kinds and fname != "index.html":
+        short = strip_tags(title).split(" | ")[0].split(" – ")[0]
+        ld.append(crumbs_ld([("Home", "/"), (short, "/" + fname[:-5])]))
+    return ld
+
+
 def page(fname, title, active, hero, main, extra_head="", extra_body="", seo=None):
     seo = seo or {}
     full_title = seo.get("title") or f"{title} – SellerOne"
     desc = seo.get("desc") or DEFAULT_DESC
     canon = url_for(fname)
-    ld = seo.get("ld") or []
+    ld = list(seo.get("ld") or [])
+    if not seo.get("noindex"):
+        ld = dated_ld(ld, fname, full_title, desc)
     ldhtml = "".join(
         '<script type="application/ld+json">' + _json.dumps(x, ensure_ascii=False, separators=(",", ":")) + "</script>"
         for x in ld
     )
-    robots = "noindex,follow" if seo.get("noindex") else "index,follow,max-image-preview:large"
+    robots = "noindex,follow" if seo.get("noindex") else "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
     if not seo.get("noindex"):
         SITEMAP.append((fname, seo.get("priority", "0.6")))
         PAGEMETA[fname] = (strip_tags(full_title), strip_tags(desc))
@@ -186,7 +215,7 @@ def page(fname, title, active, hero, main, extra_head="", extra_body="", seo=Non
     )
     html = f"""<!doctype html><html lang="en-IN"{motion_attr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc_attr(full_title)}</title><meta name="description" content="{esc_attr(desc)}">
-<meta name="robots" content="{robots}"><link rel="canonical" href="{canon}"><meta name="theme-color" content="#3b6cf4">
+<meta name="robots" content="{robots}">{"" if seo.get("no_canonical") else f'<link rel="canonical" href="{canon}">'}<link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt"><meta name="theme-color" content="#3b6cf4">
 <meta property="og:type" content="{seo.get("og_type", "website")}"><meta property="og:site_name" content="SellerOne"><meta property="og:title" content="{esc_attr(full_title)}"><meta property="og:description" content="{esc_attr(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{OG_IMAGE}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc_attr(full_title)}"><meta name="twitter:description" content="{esc_attr(desc)}"><meta name="twitter:image" content="{OG_IMAGE}">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/logo-mark.svg"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
@@ -475,7 +504,25 @@ home_hero = """<div class="hh"><div class="hh-copy">
 <span class="hh-counter" aria-hidden="true"></span>
 <span class="hh-badge hh-b1" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="hh-badge hh-b2" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span><span class="hh-badge hh-b3" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
 </div></div>"""
-home_main = f"""<section class="sec" id="tools"><div class="wrap center"><span class="tag">What you can do</span><h2 class="h2 reveal">Everything for packing day</h2>
+GLANCE = [
+    ("labels.html", "Label cropper and sorter", "Crops label PDFs and sorts Meesho labels by courier and SKU", "Not needed"),
+    ("meesho-profit-calculator.html", "Profit calculator", "Shows profit per order after GST, shipping, ads and returns", "Not needed"),
+    ("courier-tracking.html", "Courier tracking", "Tracks Delhivery, Valmo, Shadowfax, Shiprocket and India Post parcels", "Not needed"),
+    ("ai-listing-writer.html", "AI listing writer", "Writes product titles, descriptions and search words", "Google"),
+    ("assistant.html", "AI assistant", "Answers questions about parcels, profit, price and labels", "Google"),
+    ("app.html", "Competitor analyzer", "Compares competitor listings on Meesho and Flipkart", "Google"),
+]
+
+
+def glance_row(href, name, what, signin):
+    row = f'<tr><th scope="row"><a href="{href}">{name}</a></th><td>{what}</td><td>{signin}</td></tr>'
+    return f"<!--ANALYZER-->{row}<!--/ANALYZER-->" if href == "app.html" else row
+
+
+GLANCE_HTML = f"""<section class="sec glance" id="glance"><div class="wrap center"><h2 class="h2">SellerOne at a glance</h2>
+<p class="lead">SellerOne is a free website for online sellers in India. It crops and sorts shipping labels, tracks parcels and works out your profit on every order.</p>
+<table><thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Sign-in</th></tr></thead><tbody>{"".join(glance_row(*r) for r in GLANCE)}</tbody></table></div></section>"""
+home_main = f"""{GLANCE_HTML}<section class="sec" id="tools" style="padding-top:0"><div class="wrap center"><span class="tag">What you can do</span><h2 class="h2 reveal">Everything for packing day</h2>
 <p class="lead reveal">Upload your label PDFs and pick what you need. You get a clean PDF back, ready to print.</p>
 {tool_cards([("cut","Label Cropper","Crop the blank area under each label and invoice. Everything else stays exactly as it is.","labels.html","Crop my labels"),
  ("truck","Pickup Sorting","Groups Meesho labels by courier partner, then by SKU from Z to A. Download one PDF per courier for handover.","labels.html","Sort by courier"),
@@ -490,10 +537,10 @@ home_main = f"""<section class="sec" id="tools"><div class="wrap center"><span c
  ("cut","Flipkart label crop","Trim Flipkart label PDFs for cleaner printing, many pages at once.","flipkart-label-crop.html","Flipkart label crop"),
  ("cut","Amazon label crop","Crop Amazon shipping labels, even when pages have different sizes.","amazon-label-crop.html","Amazon label crop")])}</div></section>
 <!--ANALYZER--><section class="sec"><div class="wrap center"><span class="tag">Competitor Analyzer</span><h2 class="h2 reveal">See what competitors charge</h2>
-<p class="lead reveal">Search a product on Meesho and compare the listings side by side.</p>
+<p class="lead reveal">Search a product on Meesho or Flipkart and compare the listings side by side.</p>
 {tool_cards([("search","Search many products","Add several products at once, separated by commas, and choose how many results you want.","app.html","Open the Analyzer"),
  ("chart","Compare listings","Price, rating, reviews and seller tag in one clear table.","app.html","Compare prices"),
- ("upload","Save and export","Your searches are saved, and results export to CSV or JSON.","app.html","See saved searches")])}</div></section><!--/ANALYZER-->
+ ("upload","Export results","Copy your results or download them as a CSV or JSON file.","app.html","Try a search")])}</div></section><!--/ANALYZER-->
 <section class="sec" id="how" style="background:var(--soft)"><div class="wrap center"><span class="tag">How it works</span><h2 class="h2 reveal">Four simple steps</h2>
 <div class="steps">{"".join(f'<div class="step reveal"><h4>{t}</h4><p>{d}</p></div>' for t,d in [("Upload","Add your label PDFs. One big file or many small ones both work."),("Choose","Crop empty space, or sort Meesho labels by courier or by SKU."),("Check","See the print order in a clear table before you print anything."),("Download","Get one PDF, or one PDF per courier partner.")])}</div></div></section>
 <section class="sec"><div class="wrap center"><span class="tag">Private and secure</span><h2 class="h2 reveal">Your labels stay yours</h2>
@@ -877,7 +924,7 @@ page(
     '<script src="parcel-core.js"></script><script src="track.js"></script>',
     seo={
         "title": "Courier Tracking: Delhivery, Valmo, Shadowfax | SellerOne",
-        "desc": "Track Delhivery, Valmo, Shadowfax, Shiprocket and India Post parcels with a tracking number. See the latest status and full scan history, and check up to 30 parcels at once. Free to use.",
+        "desc": "Track Delhivery, Valmo, Shadowfax, Shiprocket and India Post parcels by tracking number. See status and scan history for up to 30 parcels. Free.",
         "priority": "0.8",
         "ld": [
             {
@@ -1253,7 +1300,7 @@ page(
     '<link rel="stylesheet" href="listing.css"><link rel="stylesheet" href="signin.css">',
     '<script src="vendor/supabase.min.js"></script><script src="config.js"></script><script src="signin.js"></script><script src="listing.js"></script>',
     seo={
-        "title": "AI Listing Writer: Product Title & Description Generator | SellerOne",
+        "title": "AI Listing Writer: Product Titles & Descriptions | SellerOne",
         "desc": "Free AI listing writer for Meesho, Flipkart and Amazon sellers. Generate product titles, descriptions, bullet points and search words in English, Hinglish or Hindi.",
         "priority": "0.9",
         "ld": [
@@ -1419,7 +1466,7 @@ open(os.path.join(OUT, "site.webmanifest"), "w").write(
 _BOTS = [
     "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "anthropic-ai",
     "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "Bingbot", "DuckDuckBot",
-    "Amazonbot", "cohere-ai", "MistralAI-User", "YouBot",
+    "Amazonbot", "cohere-ai", "MistralAI-User", "YouBot", "Googlebot", "Claude-Web", "Applebot",
 ]
 _rules = "".join(f"User-agent: {b}\nAllow: /\nDisallow: /api/\n\n" for b in _BOTS)
 open(os.path.join(OUT, "robots.txt"), "w").write(
@@ -1468,3 +1515,42 @@ for f in _tools + _guides + ["about.html"]:
         body = PAGEMETA[f][1]  # interactive pages: the description reads better than the widget text
     _full.append(f"\n---\n\n# {PAGEMETA[f][0]}\nURL: {url_for(f)}\n\n{body}\n")
 open(os.path.join(OUT, "llms-full.txt"), "w").write("".join(_full))
+
+# Markdown copies for AI assistants: the home page dossier, and one per guide.
+open(os.path.join(OUT, "index.html.md"), "w").write("".join(_full))
+for A in seo_articles.ARTICLES:
+    body = _re.sub(r"(?i)<h2[^>]*>", "\n## ", _re.sub(r"(?i)<li[^>]*>", "\n- ", A["body"]))
+    open(os.path.join(OUT, A["slug"] + ".html.md"), "w").write(
+        f"# {A['h1']}\n\nURL: {url_for(A['slug'] + '.html')}\nPublished: {A['date']}\n\n{_plain(body)}\n"
+    )
+
+# Branded "page not found". <base> keeps styles and links working from any address.
+# The box she sits on: a blue SellerOne parcel with a "404" shipping label on it.
+# Drawn on the same 690 x 1010 canvas as her picture, so the seat and floor line up.
+NF_BOX = """<svg class="nf-box" viewBox="0 0 690 1010" aria-hidden="true">
+<ellipse cx="345" cy="978" rx="300" ry="20" fill="#1c2540" opacity=".13"/>
+<path d="M110 548h470l30 58H80z" fill="#7fa0fb"/><path d="M315 548h60l8 58h-76z" fill="#dbe5ff"/>
+<path d="M80 606h530v350a16 16 0 0 1-16 16H96a16 16 0 0 1-16-16z" fill="#3b6cf4"/><path d="M80 606h530v16H80z" fill="#2a52c9"/>
+<g transform="translate(-12 0) rotate(-4 160 790)"><rect x="96" y="722" width="132" height="136" rx="10" fill="#fff"/>
+<text x="112" y="770" font-family="'Plus Jakarta Sans',sans-serif" font-size="42" font-weight="700" fill="#0f1729">404</text>
+<text x="112" y="793" font-family="'Plus Jakarta Sans',sans-serif" font-size="14" fill="#5b6478">Not found</text>
+<path d="M112 808h5v34h-5zm9 0h2v34h-2zm6 0h7v34h-7zm11 0h3v34h-3zm7 0h2v34h-2zm6 0h5v34h-5zm9 0h2v34h-2zm6 0h7v34h-7zm11 0h3v34h-3zm7 0h5v34h-5zm9 0h2v34h-2zm6 0h4v34h-4z" fill="#0f1729"/></g>
+<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"><path d="M510 850v-86M490 784l20-20 20 20"/><path d="M570 850v-86M550 784l20-20 20 20"/></g>
+</svg>"""
+NF_ART = (
+    '<div class="nf-art">'
+    + NF_BOX
+    + '<img class="nf-girl" src="nf-seller.webp" width="690" height="1010" alt="A puzzled seller shrugging, sitting on a parcel box" decoding="async">'
+    + '<span class="nf-q nf-q1" aria-hidden="true">?</span><span class="nf-q nf-q2" aria-hidden="true">?</span><span class="nf-q nf-q3" aria-hidden="true">?</span></div>'
+)
+NF_HERO = f"""<div class="page-hero nf-hero"><div class="nf-copy"><span class="tag">Error 404</span><h1>This page is <em>not here</em></h1>
+<p>We checked every parcel. The link may be old, or the address has a typing mistake.</p>
+<div class="hero-btns"><a class="btn" href="index.html">Go to the home page</a><a class="btn ghost" href="labels.html">Crop my labels</a></div></div>{NF_ART}</div>"""
+NF_MAIN = f"""<section class="sec"><div class="wrap center"><h2 class="h2">What were you looking for?</h2>
+{tool_cards([("cut","Label Cropper","Crop and sort your shipping labels.","labels.html","Crop my labels"),
+ ("chart","Profit Calculator","See what you keep on every order.","meesho-profit-calculator.html","Calculate my profit"),
+ ("truck","Courier Tracking","Check where your parcels are.","courier-tracking.html","Track a parcel"),
+ ("edit","AI Listing Writer","Write product titles and descriptions.","ai-listing-writer.html","Write a listing"),
+ ("chat","Ask SellerOne AI","Ask about parcels, profit and labels.","assistant.html","Ask the assistant"),
+ ("search","Competitor Analyzer","See what other sellers charge.","app.html","Compare prices")]).replace(" reveal", "")}</div></section>"""
+page("404.html", "Page not found", "", NF_HERO, NF_MAIN, '<base href="/">', seo={"noindex": True, "no_canonical": True})

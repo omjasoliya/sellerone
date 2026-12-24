@@ -273,6 +273,9 @@ class H(BaseHTTPRequestHandler):
                 ctype = TYPES.get(f.suffix.lower())
                 if ctype and f.parent in (base, base / "vendor") and f.is_file():
                     return self._send(200, f.read_bytes(), ctype)
+            missing = ROOT / "site" / "404.html"  # the same "page not found" the live website shows
+            if not PUBLIC and missing.is_file():
+                return self._send(404, missing.read_bytes(), TYPES[".html"])
             return self._send(404, b"not found", "text/plain")
         if u.path == "/api/track":
             return self._track(parse_qs(u.query))
