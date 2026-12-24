@@ -1084,7 +1084,7 @@ app_main = (
  <div class="ap-banner" id="bn" role="alert"></div>
  <div class="ap-empty" id="empty"><div class="ap-eic">"""
     + SEARCH_SVG.replace('width="20" height="20"', 'width="30" height="30"')
-    + """</div><h3>Search a product to get started</h3><p>Results appear here with price, rating and review insights. Everything is saved to your history automatically.</p></div>
+    + """</div><h3>Search a product to get started</h3><p>Results appear here with price, rating and review insights.</p></div>
  <div class="ap-load" id="load" role="status" aria-live="polite">
   <div class="ap-stage" aria-hidden="true">
    <i class="ap-glow"></i>
@@ -1112,15 +1112,59 @@ SG_MODAL = AS_MAIN[_i:_j].replace(
     "Sign in to start chatting with your selling assistant.",
     "Sign in with Google to compare listings on Meesho and Flipkart.",
 )
+APP_FAQ = [
+    (
+        "Which marketplaces can I search?",
+        "Meesho and Flipkart. Choose one in the search box, then type a product name.",
+    ),
+    (
+        "What can I compare?",
+        "Price, discount, rating and review counts for competitor listings. Some listings have no rating to show.",
+    ),
+    (
+        "Is it free?",
+        "Yes. Sign in with Google to search. There is a daily limit of 20 searches.",
+    ),
+    (
+        "Can I search more than one product at once?",
+        "Yes. Separate the product names with commas.",
+    ),
+    (
+        "Can I save the results?",
+        "Yes. You can copy them or download them as a CSV or JSON file.",
+    ),
+]
+APP_ABOUT = f"""<section class="legal"><div class="wrap legal-wrap"><h2>Check what other sellers charge</h2>
+<p>Before you list a product or change its price, search for it and see the listings you will compete with. Compare their price, discount, rating and review counts in one table, hide listings that do not match your words, and download the results. Then use the <a href="meesho-profit-calculator.html">profit calculator</a> to check your margin at that price, or the <a href="ai-listing-writer.html">AI listing writer</a> to write your title and description.</p></div></section>
+<section class="sec" style="background:var(--soft)"><div class="wrap center"><span class="tag">Questions</span><h2 class="h2 reveal">About competitor price checking</h2>{faq_html(APP_FAQ)}</div></section>"""
 page(
     "app.html",
     "Competitor Analyzer",
     "app.html",
     app_hero,
-    app_main + SG_MODAL,
+    app_main + SG_MODAL + APP_ABOUT,
     '<link rel="stylesheet" href="tool.css"><link rel="stylesheet" href="signin.css">',
     '<script src="vendor/supabase.min.js"></script><script src="config.js"></script><script src="signin.js"></script><script src="tool.js"></script>',
-    seo={"noindex": True},
+    seo={
+        "title": "Meesho & Flipkart Competitor Price Checker | SellerOne",
+        "desc": "Search a product on Meesho or Flipkart and compare competitor prices, discounts, ratings and review counts. Free with Google sign-in.",
+        "priority": "0.8",
+        "ld": [
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "SellerOne Competitor Analyzer",
+                "url": SITE_URL + "/app",
+                "description": "A free tool for Indian online sellers to compare competitor listings on Meesho and Flipkart.",
+                "applicationCategory": "BusinessApplication",
+                "operatingSystem": "Any (web browser)",
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+                "inLanguage": "en-IN",
+            },
+            crumbs_ld([("Home", "/"), ("Competitor Analyzer", "/app")]),
+            faq_ld(APP_FAQ),
+        ],
+    },
 )
 
 # ---------------------------------------------------------------- LISTING WRITER
@@ -1387,7 +1431,7 @@ def _line(f):
     t, d = PAGEMETA[f]
     return f"- [{t}]({url_for(f)}): {d}"
 
-_tools = ["labels.html", "meesho-label-crop.html", "flipkart-label-crop.html", "amazon-label-crop.html", "label-cropper.html", "meesho-profit-calculator.html", "ai-listing-writer.html", "courier-tracking.html", "assistant.html"]
+_tools = ["labels.html", "meesho-label-crop.html", "flipkart-label-crop.html", "amazon-label-crop.html", "label-cropper.html", "meesho-profit-calculator.html", "ai-listing-writer.html", "courier-tracking.html", "app.html", "assistant.html"]
 _guides = [A["slug"] + ".html" for A in seo_articles.ARTICLES]
 _about = ["about.html", "contact.html", "privacy.html", "terms.html", "disclaimer.html", "credits.html"]
 _intro = (
@@ -1411,7 +1455,7 @@ def _plain(h):
     t = _re.sub(r" +([.,;:!?])", r"\1", _re.sub(r"[ \t]+", " ", t))
     return _re.sub(r"\n\s*", "\n\n", t).strip()
 
-_TOOL_UI = {"ai-listing-writer.html", "labels.html", "courier-tracking.html", "meesho-profit-calculator.html", "assistant.html"}
+_TOOL_UI = {"ai-listing-writer.html", "labels.html", "courier-tracking.html", "meesho-profit-calculator.html", "app.html", "assistant.html"}
 _full = [_intro.rstrip() + "\n"]
 for f in _tools + _guides + ["about.html"]:
     if f not in PAGEMETA:
