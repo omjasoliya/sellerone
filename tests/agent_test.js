@@ -1,6 +1,7 @@
 process.env.LLM_BASE_URL = 'http://localhost:9099/v1';
 process.env.TOKENHARBOR_API_KEY = process.env.KEY || 'test-key';
-const { runAgent, findIds } = require('../api/_lib/agent');
+const { runAgent, runAgentStream, findIds } = require('../api/_lib/agent');
+const assert = require('assert');
 const ask = (t, hist = []) => runAgent([...hist, { role: 'user', content: t }]);
 (async () => {
   console.log(
@@ -40,6 +41,20 @@ const ask = (t, hist = []) => runAgent([...hist, { role: 'user', content: t }]);
   } catch (e) {
     console.log('11 bad history ->', e.code);
   }
+  // the GST return helper card: offered when the seller asks about GST filing, not for other questions
+  for (const [q, want] of [
+    ['How do I file GSTR-1 for Meesho?', 'gst'],
+    ['I need help with my GST return', 'gst'],
+    ['Can I do my meesho gst here?', 'gst'],
+    ['how to crop labels', 'labels_trim'],
+    ['How many returns can I afford at 5% GST?', ''],
+    ['hello there', ''],
+  ]) {
+    const shown = [];
+    await runAgentStream([{ role: 'user', content: q }], e => e.type === 'ui' && shown.push(e.props.tool));
+    assert.deepStrictEqual(shown, want ? [want] : [], q + ' -> ' + shown);
+  }
+  console.log('13 tool cards -> right card for each question');
   process.env.TOKENHARBOR_API_KEY = '';
   delete process.env.LLM_API_KEY;
   try {

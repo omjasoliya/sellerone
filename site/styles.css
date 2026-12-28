@@ -2286,20 +2286,21 @@ footer .logo img {
     grid-template-columns: 1fr;
   }
 }
-/* menu got one more item (Home): give the logo and the menu room on laptop-size screens */
-@media (min-width: 961px) and (max-width: 1500px) {
+/* nine menu items: give the logo and the menu room on laptop-size screens */
+@media (min-width: 961px) and (max-width: 1620px) {
   .nav {
     padding-left: clamp(24px, 3.4vw, 70px);
     padding-right: clamp(24px, 3.4vw, 70px);
   }
   .nav ul a {
-    padding: 10px 15px;
+    padding: 10px 14px;
+    white-space: nowrap;
   }
   .nav ul {
-    gap: 3px;
+    gap: 2px;
   }
 }
-@media (min-width: 961px) and (max-width: 1240px) {
+@media (min-width: 961px) and (max-width: 1320px) {
   .nav ul {
     font-size: 14px;
   }
@@ -2313,6 +2314,22 @@ footer .logo img {
   .nav .btn.sm,
   .nav .menu-cta .btn {
     padding-inline: 14px;
+  }
+}
+@media (min-width: 961px) and (max-width: 1100px) {
+  .nav ul a {
+    padding: 9px 8px;
+  }
+  .nav ul {
+    gap: 0;
+    font-size: 13.5px;
+  }
+  .nav .logo img {
+    height: 33px;
+  }
+  .nav .btn.sm {
+    padding-inline: 12px;
+    font-size: 13px;
   }
 }
 
@@ -2922,6 +2939,119 @@ html[data-motion] .reveal {
   .glance th,
   .glance td {
     padding: 10px 6px;
+  }
+}
+.gl-facts tbody th {
+  width: 30%;
+}
+.gl-more {
+  margin-top: 26px;
+}
+.gl-more a {
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal .glance table {
+  margin: 18px 0 8px;
+}
+.legal .glance th,
+.legal .glance td {
+  line-height: 1.55;
+  color: #2b3550;
+}
+
+/* ---- home: the GST return helper, with the example's own numbers ---- */
+.gb-sec {
+  padding-top: 0;
+}
+.gb {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+  padding: clamp(24px, 4.4vw, 60px);
+  border-radius: 28px;
+  background: linear-gradient(150deg, #eaf0ff, #dbe5ff);
+}
+.gb-copy .h2 {
+  font-size: clamp(28px, 3vw, 40px);
+}
+.gb-copy > p {
+  margin-top: 14px;
+  color: #46506a;
+  font-size: 16.5px;
+  line-height: 1.65;
+}
+.gb-copy .hero-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 12px;
+  margin-top: 28px;
+}
+.gb-copy .hero-btns .btn {
+  margin-top: 0;
+}
+.gb-art {
+  background: #fff;
+  border-radius: 20px;
+  padding: 22px clamp(16px, 2vw, 28px) 10px;
+  box-shadow: 0 30px 60px -36px rgba(40, 70, 200, 0.55);
+}
+.gb-cap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 14px;
+  align-items: baseline;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.gb-cap b {
+  font-size: 18px;
+}
+.gb-cap span {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.gb-art li {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 15px 0;
+  font-size: 15px;
+}
+.gb-art li + li {
+  border-top: 1px solid #edf1fb;
+}
+.gb-art li b {
+  color: var(--blue);
+  font-size: 14px;
+}
+.gb-art li span {
+  color: #46506a;
+}
+.gb-art li em {
+  font-style: normal;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .gb {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 420px) {
+  .gb-art li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+  }
+  .gb-art li b {
+    grid-column: 1/-1;
   }
 }
 .nf-hero .hero-btns {

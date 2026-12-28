@@ -26,7 +26,64 @@ def _profit_body():
 <p>Fees, shipping charges and tax rules change. Use these figures as an estimate and compare them with your Meesho payout statement. This is not tax advice, so ask your accountant if you are unsure.</p>"""
 
 
+GST_CHECKED = "2026-12-28"  # the day the GST facts below were last checked against these pages
+GST_SOURCES = [
+    ("GST portal: how to fill GSTR-1", "https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm"),
+    ("GST portal: GSTR-1 questions and due dates", "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"),
+    ("GST portal: GSTR-3B questions and due dates", "https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm"),
+    ("GST portal: TDS and TCS credit received", "https://tutorial.gst.gov.in/userguide/inputtaxcredit/manual_tds_and_tcs_credit_received.htm"),
+    ("GST notice on Table 3.2 of GSTR-3B, 5 December 2025 (PDF)", "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1768891338_386%20Advisory%20on%20reporting%20values%20in%20Table%203.2%20of%20GSTR-3B.pdf"),
+]
+
+
+def gst_sources():
+    return "<ul>" + "".join(f'<li><a href="{u}" target="_blank" rel="noopener noreferrer">{t}</a></li>' for t, u in GST_SOURCES) + "</ul>"
+
+
 ARTICLES = [
+ dict(
+  slug="how-to-file-gstr-1-for-meesho-sales",
+  title="How to File GSTR-1 for Meesho Sales (Tables 7, 12, 14)",
+  desc="Step by step GSTR-1 guide for Meesho sellers: download the GST report, take off returns, and fill Tables 7, 12, 13 and 14. With due dates and TCS credit.",
+  h1="How to file GSTR-1 for Meesho sales",
+  excerpt="Which Meesho numbers go in Tables 7, 12, 13 and 14, how to handle returns, and how to use the tax Meesho held back.",
+  date="2026-12-28", read=4, related=["how-to-calculate-profit-on-meesho","packing-day-checklist-for-online-sellers","sort-meesho-labels-by-courier"],
+  cta=("Get the totals without the adding up", "Add your Meesho GST files and see each total next to its table. Free, no sign-in, and your files stay on your device.", "Open the GST return helper", "meesho-gst-return.html"),
+  body="""<p>To file GSTR-1 for Meesho sales, download the monthly GST report from the Meesho Supplier Panel, take returns off sales, and enter the totals on the GST portal. Sales by customer state go in Table 7, sales by product code in Table 12 and your total through Meesho in Table 14. Table 13 needs your invoice numbers.</p>
+<div class="glance"><table><thead><tr><th scope="col">GSTR-1 table</th><th scope="col">What goes in</th><th scope="col">Where to find it</th></tr></thead><tbody>
+<tr><th scope="row">Table 7</th><td>Sales to customers, by state and GST rate, after returns</td><td>Meesho GST report</td></tr>
+<tr><th scope="row">Table 12</th><td>The same sales by product code (HSN)</td><td>Meesho GST report</td></tr>
+<tr><th scope="row">Table 13</th><td>First and last invoice number, and how many were cancelled</td><td>Your invoices</td></tr>
+<tr><th scope="row">Table 14</th><td>Total sold through Meesho, with Meesho's GSTIN</td><td>Meesho GST report</td></tr></tbody></table></div>
+<h2>Step 1: Download the Meesho GST report</h2>
+<p>In the Meesho Supplier Panel, open <b>Payments</b>, then <b>Download</b>, then <b>GST Report</b>, and pick the year and month. The report is usually ready in the first week of the next month. You get a .zip with two Excel files: <b>tcs_sales.xlsx</b> for sales and <b>tcs_sales_return.xlsx</b> for returns.</p>
+<h2>Step 2: Take returns off sales</h2>
+<p>Add up the taxable value and tax in the sales file, then subtract the returns file. Do this for each customer state and GST rate, because Table 7 asks for them that way. A return counts in the month it came back, even if you sold the item earlier.</p>
+<h2>Step 3: Fill Table 7 with sales by state</h2>
+<p>Table 7 is called <b>B2C (Others)</b> on the portal. Enter one line for each state and GST rate. Orders to your own state have CGST and SGST. Orders to other states have IGST. If one order to another state has an invoice above ₹1 lakh, it goes in Table 5 instead.</p>
+<h2>Step 4: Fill Table 12 with product codes</h2>
+<p>Open the <b>B2C</b> tab and enter the quantity, taxable value and tax for each HSN code and rate. Use 4 digits if your yearly turnover is up to ₹5 crore, and 6 digits if it is more. You pick the code from the list on the portal.</p>
+<h2>Step 5: Fill Table 13 with invoice numbers</h2>
+<p>Enter your first and last invoice number for the month and how many were cancelled. The two files in the Meesho GST report do not have these, so note them from your invoices.</p>
+<h2>Step 6: Fill Table 14 with your Meesho total</h2>
+<p>Open <b>Supplies made through e-commerce operators</b> and choose the TCS (section 52) tab. Enter Meesho's GSTIN, which is in your sales file, and your total after returns.</p>
+<h2>Are Meesho sales taxed twice in Table 7 and Table 14?</h2>
+<p>No. Table 14 shows the same sales again so the department can match them with what Meesho reports. The portal does not add Table 14 to your total tax.</p>
+<h2>Step 7: Check GSTR-3B before you file it</h2>
+<p>The portal fills the sales part of GSTR-3B from your GSTR-1. Since the November 2025 return, Table 3.2 (sales to customers in other states) cannot be edited in GSTR-3B. If a number is wrong, correct it with GSTR-1A before you file GSTR-3B, or in a later GSTR-1.</p>
+<h2>How do I claim the TCS that Meesho deducted?</h2>
+<p>Meesho pays 0.5% of your net sales to the government as TCS. On the GST portal, open <b>Services</b>, then <b>Returns</b>, then <b>TDS and TCS credit received</b>. Accept the record and file it. The amount then goes to your cash ledger and you can use it to pay GST.</p>
+<h2>When are GSTR-1 and GSTR-3B due?</h2>
+<div class="glance"><table><thead><tr><th scope="col">Return</th><th scope="col">If you file monthly</th><th scope="col">If you file quarterly</th></tr></thead><tbody>
+<tr><th scope="row">GSTR-1</th><td>11th of the next month</td><td>13th after the quarter ends</td></tr>
+<tr><th scope="row">GSTR-3B</th><td>20th of the next month</td><td>22nd or 24th after the quarter ends, depending on your state</td></tr></tbody></table></div>
+<p>The government sometimes extends these dates, so check the portal.</p>
+<h2>Mistakes to look for</h2>
+<ul><li><b>Sales without returns.</b> If you enter sales before returns, you pay GST on orders that came back.</li><li><b>A wrong GST rate.</b> Many rates changed on 22 September 2025. Check that the rate on each product matches its HSN code.</li><li><b>Mixed months.</b> Check that the sales and returns files are for the same month.</li><li><b>Other sales left out.</b> Your Flipkart, Amazon and shop sales go in the same return.</li></ul>
+<h2>Sources</h2>
+<p>Checked on 28 December 2026.</p>""" + gst_sources() + """
+<p>This guide is general information, not tax advice. Rules change, so confirm your numbers with your CA or on the GST portal.</p>"""),
+
  dict(
   slug="how-to-crop-meesho-labels",
   title="How to Crop Meesho Labels (Step by Step) | SellerOne",
@@ -193,6 +250,6 @@ ARTICLES = [
   desc="Work out your real profit on a Meesho order: GST, shipping, packaging, ads and returns, with a worked example and a free calculator.",
   h1="How to calculate profit on Meesho: GST, shipping and returns",
   excerpt="A simple method to find your real profit per order, with a worked example and the break-even return rate.",
-  date=D, read=5, related=["packing-day-checklist-for-online-sellers","sort-labels-by-sku"],
+  date=D, read=5, related=["how-to-file-gstr-1-for-meesho-sales","packing-day-checklist-for-online-sellers","sort-labels-by-sku"],
   body=_profit_body()),
 ]

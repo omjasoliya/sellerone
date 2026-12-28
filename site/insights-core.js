@@ -234,7 +234,8 @@
     for (var i = s; i < e; i++) r += String.fromCharCode(b[i]);
     return r;
   }
-  function readZip(bytes) {
+  function readZip(bytes, lim) {
+    lim = lim || LIM;
     var i = bytes.length - 22,
       min = Math.max(0, bytes.length - 22 - 65535);
     while (i >= min && !(bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 5 && bytes[i + 3] === 6)) i--;
@@ -264,7 +265,7 @@
       if (/vbaProject|\.bin$|externalLink|embeddings\/|activeX|oleObject/i.test(name))
         fail('This file contains macros or embedded objects, so we cannot open it. Please save a plain .xlsx or CSV.');
       total += usize;
-      if (total > LIM.inflate) fail('This spreadsheet is too large when opened. Please export a smaller date range.');
+      if (total > lim.inflate) fail('This spreadsheet is too large when opened. Please export a smaller date range.');
       entries[name] = { method: method, csize: csize, usize: usize, lho: lho };
       p += 46 + nl + el + cl;
     }
@@ -348,7 +349,8 @@
     while ((m = re.exec(xml))) out += m[1];
     return unxml(out);
   }
-  function parseSheet(xml, shared) {
+  function parseSheet(xml, shared, lim) {
+    lim = lim || LIM;
     var rows = [],
       rre = /<row\b[^>]*?(?:\/>|>([\s\S]*?)<\/row>)/g,
       rm;
@@ -387,15 +389,16 @@
         })
       )
         rows.push(row);
-      if (rows.length > LIM.rows) break;
+      if (rows.length > lim.rows) break;
     }
     return rows;
   }
-  async function parseXlsx(bytes) {
-    var entries = readZip(bytes);
+  async function parseXlsx(bytes, lim) {
+    lim = lim || LIM;
+    var entries = readZip(bytes, lim);
     if (!entries['[Content_Types].xml'] || !entries['xl/workbook.xml'])
       fail('This does not look like an Excel (.xlsx) file.');
-    var budget = { left: LIM.inflate };
+    var budget = { left: lim.inflate };
     var wb = await readPart(bytes, entries, 'xl/workbook.xml', budget),
       rels = (await readPart(bytes, entries, 'xl/_rels/workbook.xml.rels', budget)) || '',
       ss = await readPart(bytes, entries, 'xl/sharedStrings.xml', budget),
@@ -425,7 +428,7 @@
     for (var i = 0; i < sheets.length; i++) {
       var xml = await readPart(bytes, entries, sheets[i], budget);
       if (!xml) continue;
-      var rows = parseSheet(xml, shared);
+      var rows = parseSheet(xml, shared, lim);
       if (rows.length > best.length) best = rows;
     }
     return best;
@@ -947,8 +950,38 @@
     return summary;
   }
 
+  /* ---------- plain rows, for tools that do their own sums (the GST return helper) ----------
+     Takes an .xlsx, or a .zip with .xlsx files inside, and returns [{ name, rows }]. Same safety checks as above. */
+  async function openSheets(buffer, fileName, limits) {
+    var lim = Object.assign({}, LIM, limits),
+      bytes = new Uint8Array(buffer),
+      e = ext(fileName),
+      mb = Math.round(lim.bytes / 1048576);
+    if (!bytes.length) fail('This file is empty.');
+    if (bytes.length > lim.bytes) fail('This file is larger than ' + mb + ' MB.');
+    if (e !== 'xlsx' && e !== 'zip') fail('Please choose the Excel (.xlsx) files, or the .zip they came in.');
+    if (!startsWith(bytes, [0x50, 0x4b, 0x03, 0x04])) fail('This file is damaged or is not a real .' + e + ' file.');
+    if (e === 'xlsx') return [{ name: clean(fileName, 120), rows: await parseXlsx(bytes, lim) }];
+    var entries = readZip(bytes, lim),
+      names = Object.keys(entries).filter(function (n) {
+        return /\.xlsx$/i.test(n) && !/(^|\/)(__MACOSX|\._|~\$)/.test(n);
+      }),
+      out = [];
+    if (!names.length) fail('We found no Excel (.xlsx) file inside this .zip.');
+    if (names.length > 6) fail('This .zip has too many Excel files. Please add only the GST files.');
+    for (var i = 0; i < names.length; i++) {
+      var en = entries[names[i]],
+        raw = entryBytes(bytes, en);
+      if (en.method !== 0 && en.method !== 8) fail('This .zip uses a format we cannot read. Please unzip it first.');
+      var inner = en.method === 0 ? raw : await inflate(raw, lim.bytes);
+      out.push({ name: clean(names[i].split('/').pop(), 120), rows: await parseXlsx(inner, lim) });
+    }
+    return out;
+  }
+
   var api = {
     analyze: analyze,
+    openSheets: openSheets,
     LIMITS: LIM,
     _t: { parseCsv: parseCsv, toNum: toNum, toDate: toDate, statusKind: statusKind, label: label },
   };

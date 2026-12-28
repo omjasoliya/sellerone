@@ -72,7 +72,7 @@
       );
     });
     t = t.replace(
-      /(^|[\s(])\/(labels|courier-tracking|meesho-profit-calculator|blog)\b(?![^<]*<\/a>)/g,
+      /(^|[\s(])\/(labels|courier-tracking|meesho-profit-calculator|meesho-gst-return|blog)\b(?![^<]*<\/a>)/g,
       function (m, pre, p) {
         return (
           pre +
@@ -83,6 +83,7 @@
             labels: 'Label tools',
             'courier-tracking': 'Courier tracking',
             'meesho-profit-calculator': 'Profit calculator',
+            'meesho-gst-return': 'GST return helper',
             blog: 'Blog',
           }[p] +
           '</a>'
@@ -240,6 +241,7 @@
       '/meesho-profit-calculator',
       'profit',
     ],
+    gst: ['GST return helper', 'Your Meesho GST files as GSTR-1 and GSTR-3B numbers.', '/meesho-gst-return', 'crop'],
     tracking: ['Courier tracking', 'Track many parcels at once, with full history.', '/courier-tracking', 'track'],
     blog: ['Seller guides', 'Simple guides for Meesho and online sellers.', '/blog', 'crop'],
   };
@@ -1230,11 +1232,13 @@
                 : 'labels_trim'
             : /\/meesho-profit-calculator/.test(tx)
               ? 'profit'
-              : /\/courier-tracking/.test(tx)
-                ? 'tracking'
-                : /\/blog\b/.test(tx)
-                  ? 'blog'
-                  : '';
+              : /\/meesho-gst-return/.test(tx)
+                ? 'gst'
+                : /\/courier-tracking/.test(tx)
+                  ? 'tracking'
+                  : /\/blog\b/.test(tx)
+                    ? 'blog'
+                    : '';
           if (k) {
             var lu = newU('link', { tool: k });
             live.ui.push(lu);

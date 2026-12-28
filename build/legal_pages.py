@@ -1,12 +1,12 @@
 # Legal / company pages. Imported by build.py. Plain text, written to match what the site actually does.
 import os
-UPDATED = "25 November 2026"
+UPDATED = "28 December 2026"
 SITE = "SellerOne"
 CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "teamsellerone@gmail.com").strip()   # shown on the public Contact page
 
-def L(title, intro, *secs):
+def L(title, intro, *secs, upd=UPDATED):
     body = "".join(f"<h2>{h}</h2>{t}" for h, t in secs)
-    return title, f'<section class="legal"><div class="wrap legal-wrap"><p class="upd">Last updated: {UPDATED}</p><p class="intro">{intro}</p>{body}</div></section>'
+    return title, f'<section class="legal"><div class="wrap legal-wrap"><p class="upd">Last updated: {upd}</p><p class="intro">{intro}</p>{body}</div></section>'
 
 PRIVACY = L("Privacy Policy",
  f"This policy explains what {SITE} (&ldquo;we&rdquo;, &ldquo;us&rdquo;) collects when you use this website, why, and the choices you have. Please read it together with our <a href=\"terms.html\">Terms of Service</a>.",
@@ -17,6 +17,7 @@ PRIVACY = L("Privacy Policy",
 <li><b>Courier tracking numbers.</b> If you use the courier tracking page, the numbers you enter are sent through our server to the courier (Delhivery, Valmo, Shadowfax or Shiprocket), or for India Post to a third-party tracking service, to get the status. We do not store them.</li>
 <li><b>Google sign-in.</b> To use the AI assistant you sign in with your Google account. We receive your name, email address, profile photo and a unique account ID from Google, handled by our sign-in provider Supabase. The Google sign-in button and its script are loaded from Google (accounts.google.com), which may set its own cookies under Google&rsquo;s privacy policy. We use them only to let you in, keep the assistant free of spam and, later, to apply fair daily usage limits. We never see your Google password and we do not sell this information. You can sign out at any time, and you can ask us to delete your account details using the <a href="contact.html">Contact page</a>.</li>
 <li><b>Sales files in the assistant.</b> If you add a CSV, Excel or JSON file with the + button, the file is opened on your own device and is never uploaded or stored by us. Your device works out totals such as sales, returns and top products, and only that short summary of numbers is sent through our server to an AI provider so it can write advice. Columns that look like customer names, phone numbers, emails or addresses are skipped and not read. We count how many files you analyse each month (up to 10) so the service stays fair.</li>
+<li><b>Meesho GST files.</b> If you use the GST return helper, your files are read on your own device. They are never uploaded, and we do not see or store them or the numbers in them. Close the page and nothing is kept.</li>
 <li><b>AI assistant messages.</b> If you use the AI assistant, the messages you type and any parcel details it looks up are sent through our server to an AI provider so it can write an answer. We do not store them. Your conversation is kept only on your own device, and you can clear it at any time. Please do not type customers' phone numbers, addresses or payment details.</li>
 <li><b>Messages you send us.</b> If you contact us, we keep your message and email address so we can reply.</li></ul>"""),
  ("What we do not collect", "<p>We do not ask you to create an account, and we do not collect payment details. We do not sell your files or personal data.</p>"),
@@ -44,13 +45,14 @@ TERMS = L("Terms of Service",
  ("Termination", "<p>We may restrict or end access at any time, for example for misuse. You can stop using the service at any time and ask us to delete your files.</p>"),
  ("Governing law", "<p>These terms are governed by the laws of India. Courts in India will have jurisdiction, subject to any mandatory rights you have under the law of your country.</p>"),
  ("Changes", "<p>We may update these terms. Continuing to use the site after a change means you accept the new terms.</p>"),
- ("Contact", "<p>Questions about these terms? Please use our <a href=\"contact.html\">Contact</a> page.</p>"))
+ ("Contact", "<p>Questions about these terms? Please use our <a href=\"contact.html\">Contact</a> page.</p>"), upd="25 November 2026")
 
 DISCLAIMER = L("Disclaimer",
  "Please read this notice about what this website is, and what it is not.",
  ("Not affiliated with Meesho or any courier", f"<p>{SITE} is an independent website. It is <b>not affiliated with, endorsed by, sponsored by or connected to</b> Meesho, Fashnear Technologies, Delhivery, Valmo, Shadowfax, Shiprocket, India Post, or any courier or logistics company. Meesho and all courier names and logos, including those of Delhivery, Valmo, Shadowfax, Shiprocket and India Post, are trademarks of their respective owners. They are shown only to identify the courier a tool works with, and do not mean any partnership or endorsement.</p>"),
  ("General information only", "<p>Everything on this site is provided for general information and convenience. It is not legal, tax, financial or business advice.</p>"),
  ("Accuracy of results", "<p>Label trimming and sorting are done automatically from the text and layout of the files you upload. We try to make them accurate but cannot guarantee that every label will be read, cropped or ordered correctly. Check the output before you use it.</p>"),
+ ("GST numbers", "<p>The GST return helper prepares numbers from the Meesho files you add. It does not file a return and is not tax advice. GST rates, rules and dates can change, and some product codes have more than one rate. Check every number on the GST portal or with your CA before you file.</p>"),
  ("AI assistant", "<p>The AI assistant is a computer program. Its answers can be wrong or out of date, and are not legal, tax or accounting advice. Parcel details come from the couriers, and profit and price figures are estimates based on what you enter. Always check anything important.</p>"),
  ("Courier tracking information", "<p>Tracking details shown on our tracking page come from the courier or, for India Post, from a third-party tracking service. They can be delayed, incomplete or different from what the courier's own app shows. Always confirm important deliveries with the courier.</p>"),
  ("Competitor and price information", "<p>Where a tool shows product, price, rating or review information from public marketplace pages, that data belongs to its original source, may be incomplete or out of date, and is shown without any guarantee. Make your own decisions and follow the marketplace&rsquo;s own rules.</p>"),
@@ -58,9 +60,9 @@ DISCLAIMER = L("Disclaimer",
  ("Use at your own risk", "<p>You use this website and its tools at your own risk. We are not liable for any loss or damage resulting from their use or from relying on their output. See our <a href=\"terms.html\">Terms of Service</a>.</p>"))
 
 ABOUT = L("About SellerOne",
- f"{SITE} makes small, practical tools for online sellers in India, starting with Meesho shipping labels.",
- ("Why we built it", "<p>Packing day is full of repetitive work: cutting blank space off label sheets, putting parcels in courier order, finding the right SKU. We built tools that do these jobs in a few clicks.</p>"),
- ("What you can do today", """<ul><li><b>Label Trimmer.</b> Remove the empty space under each label and invoice.</li><li><b>Pickup Sorting.</b> Group labels by courier partner, then by SKU, and download a PDF per courier.</li><li><b>SKU Sorting.</b> Put all labels in SKU order, keeping variants of one product together.</li></ul><p>Trimming and sorting run in your browser, so results are quick even for large files.</p>"""),
+ f"{SITE} is a free website with simple tools for online sellers in India. It started with Meesho shipping labels and now also helps with profit, GST numbers, tracking and product listings.",
+ ("Why we built it", "<p>Packing day is full of repetitive work: cutting blank space off label sheets, putting parcels in courier order, finding the right SKU. GST day has the same problem: a long list of orders, when the portal asks for totals. We built tools that do these jobs in a few clicks.</p>"),
+ ("What you can do today", """<ul><li><b><a href="labels.html">Label cropper and sorter</a>.</b> Remove the empty space under each label, and sort Meesho labels by courier or SKU.</li><li><b><a href="meesho-profit-calculator.html">Profit calculator</a>.</b> See what you keep on an order after GST, shipping, ads and returns.</li><li><b><a href="meesho-gst-return.html">GST return helper</a>.</b> Turn your monthly Meesho GST files into GSTR-1 and GSTR-3B numbers.</li><li><b><a href="courier-tracking.html">Courier tracking</a>.</b> Check parcels from five couriers in one place.</li><li><b><a href="ai-listing-writer.html">AI listing writer</a>.</b> Write product titles, descriptions and search words.</li><li><b><a href="assistant.html">AI assistant</a>.</b> Ask about parcels, profit, price and labels.</li></ul><p>Label sorting and the GST return helper run in your browser, so results are quick even for large files.</p>"""),
  ("Independent and sensible", "<p>We are an independent project and are not affiliated with Meesho or any courier. Read our <a href=\"disclaimer.html\">Disclaimer</a>, <a href=\"privacy.html\">Privacy Policy</a> and <a href=\"terms.html\">Terms</a> to see how it all works.</p>"),
  ("Get in touch", "<p>We would love your feedback and ideas. Visit our <a href=\"contact.html\">Contact</a> page.</p>"))
 

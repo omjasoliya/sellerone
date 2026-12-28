@@ -10,7 +10,7 @@
 <h3>Free tools for Meesho, Flipkart and Amazon sellers</h3>
 
 <p>
-Crop and sort shipping labels, track parcels from five couriers, know your real profit per order,
+Crop and sort shipping labels, get Meesho GST numbers ready, track parcels from five couriers, know your real profit per order,
 compare competitor prices, and ask an AI assistant. All in one place.
 </p>
 
@@ -38,6 +38,7 @@ compare competitor prices, and ask an AI assistant. All in one place.
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Label cropper and sorter** | Removes the blank space from Meesho, Flipkart and Amazon label PDFs and sorts them by courier or SKU. Files are processed in your browser and are not shared. |
 | **Meesho profit calculator** | Costs, GST, shipping, ads and returns in one place. Shows profit per order, the returns you can afford, and the price for the margin you want.                |
+| **Meesho GST return helper** | Turns the monthly Meesho GST report into GSTR-1 and GSTR-3B numbers after returns, and checks GST rates. Files are read on the device, never uploaded.        |
 | **Courier tracking**         | Paste up to 30 tracking numbers. Detects Delhivery, Valmo, Shadowfax, Shiprocket and India Post automatically.                                                |
 | **AI selling assistant**     | Checks parcels, works out profit and price, and explains label tools in plain words, with small interactive cards inside the chat.                            |
 | **Competitor Analyzer**      | Search a product on Meesho or Flipkart and compare price, discount, rating and review counts. Google sign-in required, 20 searches a day.                     |

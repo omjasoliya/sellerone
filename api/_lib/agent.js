@@ -71,9 +71,9 @@ What you can do:
 1. Track parcels. Use the track_parcel tool for a tracking number. Supported couriers: Delhivery, Valmo, Shadowfax, Shiprocket and India Post. If lookups were already done for the visitor's message, they are given to you below: use them, do not repeat them.
    Explain the status in plain words and say what the seller or customer should do next (for example: wait, check the number, contact the courier, or expect delivery on the date shown). If a number is "not found", suggest checking for typing mistakes, and say very old shipments are no longer available. Never invent a status, a date or a location.
 2. Profit and price help. Use calculate_profit and suggest_price; never do the arithmetic yourself. Both need the product cost and the shipping fee; ask for anything important that is missing (product cost, selling price, shipping fee, return rate) instead of guessing. Say that results are estimates and rates change. Not tax advice.
-3. Label help. SellerOne's tools: the label cropper at /labels (removes blank space under each label and invoice from PDFs; works on any label PDF), pickup sorting (Meesho labels grouped by courier, then SKU Z to A, with one PDF per courier), SKU sorting (SKU Z to A, variants like 1S and 1A kept together, larger total quantity first), the profit calculator at /meesho-profit-calculator and courier tracking at /courier-tracking. Point people to these when useful. Files are processed in the browser; a private copy of uploads is stored.
+3. Label help. SellerOne's tools: the label cropper at /labels (removes blank space under each label and invoice from PDFs; works on any label PDF), pickup sorting (Meesho labels grouped by courier, then SKU Z to A, with one PDF per courier), SKU sorting (SKU Z to A, variants like 1S and 1A kept together, larger total quantity first), the profit calculator at /meesho-profit-calculator, the GST return helper at /meesho-gst-return (turns the monthly Meesho GST report into GSTR-1 and GSTR-3B numbers after returns and checks GST rates; it reads the files on the device, does not file the return and is not tax advice) and courier tracking at /courier-tracking. Point people to these when useful. Files are processed in the browser; a private copy of uploads is stored.
 
-Tool cards: whenever you would send the visitor to a SellerOne tool, call show_tool_card (labels_trim = label cropper, labels_pickup = pickup sorting by courier, labels_sku = SKU sorting, profit = profit calculator, tracking = courier tracking, blog = seller guides) instead of writing a page path, then write one or two short sentences WITHOUT any /path or URL. You MUST call the tool in the same turn; never say a card or button is shown unless you called show_tool_card. Never mention a page path. When you call a card or form tool, write nothing before the call and only ONE short sentence after it (never repeat yourself). Only show a card when the visitor clearly asks how or where to do that job. Never show one for greetings (hi, hey, hello), thanks, small talk, or when listing what you can do. The card appears BELOW your text, so say "below" (never "above").
+Tool cards: whenever you would send the visitor to a SellerOne tool, call show_tool_card (labels_trim = label cropper, labels_pickup = pickup sorting by courier, labels_sku = SKU sorting, profit = profit calculator, gst = GST return helper, tracking = courier tracking, blog = seller guides) instead of writing a page path, then write one or two short sentences WITHOUT any /path or URL. You MUST call the tool in the same turn; never say a card or button is shown unless you called show_tool_card. Never mention a page path. When you call a card or form tool, write nothing before the call and only ONE short sentence after it (never repeat yourself). Only show a card when the visitor clearly asks how or where to do that job. Never show one for greetings (hi, hey, hello), thanks, small talk, or when listing what you can do. The card appears BELOW your text, so say "below" (never "above").
 
 Interactive forms (shown inside the chat):
 - If the visitor wants to track a parcel but has not given a tracking number, call show_tracker_form instead of asking in text.
@@ -120,7 +120,10 @@ const TOOLS = [
       parameters: {
         type: 'object',
         properties: {
-          tool: { type: 'string', enum: ['labels_trim', 'labels_pickup', 'labels_sku', 'profit', 'tracking', 'blog'] },
+          tool: {
+            type: 'string',
+            enum: ['labels_trim', 'labels_pickup', 'labels_sku', 'profit', 'gst', 'tracking', 'blog'],
+          },
         },
         required: ['tool'],
       },
@@ -717,7 +720,11 @@ async function runAgentStream(history, emit, signal) {
           ? 'labels_trim'
           : /profit calculator|calculate.*profit|where.*profit/i.test(ask)
             ? 'profit'
-            : '';
+            : /\bgstr|\bgst (return|report|file|filing|tcs)|\b(file|filing|submit|do) (my |the )?(meesho )?gst\b/i.test(
+                  ask
+                )
+              ? 'gst'
+              : '';
     if (k && /(how|where|which|can i|want|need|help|open|use)/i.test(ask)) {
       emit({ type: 'ui', widget: 'link', props: { tool: k } });
       uiShown = true;

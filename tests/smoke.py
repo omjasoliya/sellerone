@@ -87,6 +87,11 @@ def main():
             pg.wait_for_timeout(300)
             check(pg.inner_text("#resProfit") != before, "profit calculator updates when the price changes")
 
+            pg.goto(f"{BASE}/meesho-gst-return.html", wait_until="domcontentloaded")
+            pg.click("#gsTry")
+            pg.wait_for_selector("#gsOut:not([hidden])", timeout=10000)
+            check("2,389" in pg.inner_text("#gsGst"), "GST return helper shows the example's numbers")
+
             pg.goto(f"{BASE}/labels.html", wait_until="domcontentloaded")
             check(pg.locator("#file").count() == 1, "label tool has its upload box")
 

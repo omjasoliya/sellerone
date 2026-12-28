@@ -83,6 +83,7 @@ def icon(name, s=24):
         "arrow": '<path d="M7 17L17 7M8 7h9v9"/>',
         "edit": '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
         "upload": '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+        "receipt": '<path d="M5 3h14v18l-2.3-1.7L14.3 21 12 19.3 9.7 21l-2.4-1.7L5 21z"/><path d="M9 8h6M9 12h6"/>',
     }[name]
     return f'<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{p}</svg>'
 
@@ -97,6 +98,7 @@ NAV = [
     ("Home", "index.html"),
     ("Labels", "labels.html"),
     ("Profit", "meesho-profit-calculator.html"),
+    ("GST", "meesho-gst-return.html"),
     ("AI Listing", "ai-listing-writer.html"),
     ("Track", "courier-tracking.html"),
     ("Assistant", "assistant.html"),
@@ -125,21 +127,22 @@ def footer():
         + "</ul></div>"
     )
     return f"""<footer><div class="wrap"><div class="f-grid">
-<div class="f-brand"><a class="logo" href="index.html" aria-label="SellerOne home"><img src="logo.svg" alt="SellerOne" width="160" height="38"></a><p>Free label cropper and sorting tools for online sellers. Crop shipping label PDFs, sort Meesho labels by courier and SKU, and compare competitor prices.</p></div>
-{col("Tools",[("Label Cropper","labels.html"),("Pickup Sorting","labels.html"),("SKU Sorting","labels.html"),("Profit Calculator","meesho-profit-calculator.html"),("AI Listing Writer","ai-listing-writer.html"),("Courier Tracking","courier-tracking.html"),("AI Assistant","assistant.html"),("Analyzer","app.html")])}
+<div class="f-brand"><a class="logo" href="index.html" aria-label="SellerOne home"><img src="logo.svg" alt="SellerOne" width="160" height="38"></a><p>SellerOne is a free website for online sellers in India. Crop and sort shipping labels, get your Meesho GST numbers ready, track parcels and know your real profit.</p></div>
+{col("Tools",[("Label Cropper","labels.html"),("Pickup Sorting","labels.html"),("SKU Sorting","labels.html"),("Profit Calculator","meesho-profit-calculator.html"),("GST Return Helper","meesho-gst-return.html"),("AI Listing Writer","ai-listing-writer.html"),("Courier Tracking","courier-tracking.html"),("AI Assistant","assistant.html"),("Analyzer","app.html")])}
 {col("Label crop",[("Meesho label crop","meesho-label-crop.html"),("Flipkart label crop","flipkart-label-crop.html"),("Amazon label crop","amazon-label-crop.html"),("Label cropper","label-cropper.html")])}
-{col("Learn",[("Blog","blog.html"),("How it works","index.html#how"),("Questions","index.html#faq"),("About","about.html")])}
+{col("Learn",[("Blog","blog.html"),("GSTR-1 guide","how-to-file-gstr-1-for-meesho-sales.html"),("How it works","index.html#how"),("Questions","index.html#faq"),("About","about.html")])}
 {col("Legal",[("Contact","contact.html"),("Privacy Policy","privacy.html"),("Terms of Service","terms.html"),("Disclaimer","disclaimer.html"),("Credits","credits.html")])}
 </div><div class="copy"><span>&copy; 2026 SellerOne</span><span>Not affiliated with Meesho, Flipkart, Amazon or any courier company.</span></div></div></footer>"""
 
 
 import json as _json, re as _re
+from html import unescape as _unesc
 
 SITE_URL = os.environ.get("SITE_URL", "https://sellerone.vercel.app").rstrip("/")
 OG_IMAGE = SITE_URL + "/og-image.png"
 DEFAULT_DESC = "SellerOne: free label cropper and sorting tools for Meesho, Flipkart and Amazon sellers. Crop shipping label PDFs, sort by courier and SKU."
 SITEMAP = []  # (path, priority) collected for sitemap.xml
-MOTION_SKIP = {"labels.html", "assistant.html", "app.html", "meesho-profit-calculator.html", "courier-tracking.html", "ai-listing-writer.html"}
+MOTION_SKIP = {"labels.html", "assistant.html", "app.html", "meesho-profit-calculator.html", "courier-tracking.html", "ai-listing-writer.html", "meesho-gst-return.html"}
 PAGEMETA = {}  # fname -> (title, description), used for llms.txt
 
 
@@ -163,7 +166,7 @@ def url_for(fname):
 AI_FAB = '<a class="ai-fab" href="assistant.html" aria-label="Ask the SellerOne AI assistant"><span class="halo" aria-hidden="true"></span><span class="core"><img src="logo-mark.svg" width="38" height="38" alt=""></span><span class="tip">Ask SellerOne AI</span></a>'
 
 
-UPDATED = "2026-12-24"  # date the page content last changed; bump it when you edit pages
+UPDATED = "2026-12-28"  # date the page content last changed; bump it when you edit pages
 
 
 def dated_ld(ld, fname, title, desc):
@@ -422,7 +425,11 @@ def faq_ld(faqs):
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
-            {"@type": "Question", "name": strip_tags(q), "acceptedAnswer": {"@type": "Answer", "text": strip_tags(a)}}
+            {
+                "@type": "Question",
+                "name": _unesc(strip_tags(q)),
+                "acceptedAnswer": {"@type": "Answer", "text": _unesc(strip_tags(a))},
+            }
             for q, a in faqs
         ],
     }
@@ -491,10 +498,14 @@ HOME_FAQ = [
         "Is there a Meesho profit calculator?",
         'Yes. The <a href="meesho-profit-calculator.html">Meesho profit calculator</a> shows your profit per order after GST, shipping, packaging, ads and returns, and the selling price you need for a target margin.',
     ),
+    (
+        "Can SellerOne help with my Meesho GST return?",
+        'Yes. The <a href="meesho-gst-return.html">Meesho GST return helper</a> turns your monthly Meesho GST report into the numbers for GSTR-1 and GSTR-3B, after returns, and points out GST rates to check. It does not file the return for you.',
+    ),
 ]
 home_hero = """<div class="hh"><div class="hh-copy">
 <h1>Grow your online sales with <em>less work</em></h1>
-<p>Crop and sort Meesho, Flipkart and Amazon shipping labels, track parcels from five couriers and know your real profit on every order, all in one place.</p>
+<p>Crop and sort Meesho, Flipkart and Amazon shipping labels, get your Meesho GST numbers ready, track parcels from five couriers and know your real profit on every order.</p>
 <div class="hero-btns"><a class="btn" href="labels.html">Crop my labels</a><a class="btn ghost" href="assistant.html">Ask the AI assistant</a></div>
 <ul class="hh-trust"><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Free to use</li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No app to install</li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Made for India</li></ul></div>
 <div class="hh-art"><span class="hh-blob" aria-hidden="true"></span><span class="hh-dots" aria-hidden="true"></span><span class="hh-sun" aria-hidden="true"></span>
@@ -507,6 +518,7 @@ home_hero = """<div class="hh"><div class="hh-copy">
 GLANCE = [
     ("labels.html", "Label cropper and sorter", "Crops label PDFs and sorts Meesho labels by courier and SKU", "Not needed"),
     ("meesho-profit-calculator.html", "Profit calculator", "Shows profit per order after GST, shipping, ads and returns", "Not needed"),
+    ("meesho-gst-return.html", "GST return helper", "Turns Meesho GST files into GSTR-1 and GSTR-3B numbers and checks GST rates", "Not needed"),
     ("courier-tracking.html", "Courier tracking", "Tracks Delhivery, Valmo, Shadowfax, Shiprocket and India Post parcels", "Not needed"),
     ("ai-listing-writer.html", "AI listing writer", "Writes product titles, descriptions and search words", "Google"),
     ("assistant.html", "AI assistant", "Answers questions about parcels, profit, price and labels", "Google"),
@@ -520,17 +532,33 @@ def glance_row(href, name, what, signin):
 
 
 GLANCE_HTML = f"""<section class="sec glance" id="glance"><div class="wrap center"><h2 class="h2">SellerOne at a glance</h2>
-<p class="lead">SellerOne is a free website for online sellers in India. It crops and sorts shipping labels, tracks parcels and works out your profit on every order.</p>
+<p class="lead">SellerOne is a free website for online sellers in India. It crops and sorts shipping labels, prepares Meesho GST numbers, tracks parcels and works out your profit on every order.</p>
 <table><thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Sign-in</th></tr></thead><tbody>{"".join(glance_row(*r) for r in GLANCE)}</tbody></table></div></section>"""
-home_main = f"""{GLANCE_HTML}<section class="sec" id="tools" style="padding-top:0"><div class="wrap center"><span class="tag">What you can do</span><h2 class="h2 reveal">Everything for packing day</h2>
-<p class="lead reveal">Upload your label PDFs and pick what you need. You get a clean PDF back, ready to print.</p>
+# Numbers below are the ones the helper shows for its own made-up example.
+GST_ROWS = [
+    ("Table 7", "Sales by customer state", "8 states"),
+    ("Table 12", "Sales by product code", "4 codes"),
+    ("Table 14", "Total sold through Meesho", "&#8377;50,846.99"),
+    ("GSTR-3B", "GST on these sales", "&#8377;2,389.03"),
+]
+GST_BAND = f"""<section class="sec gb-sec" id="gst-helper"><div class="wrap"><div class="gb">
+<div class="gb-copy"><span class="tag">For GST day</span><h2 class="h2 reveal">Meesho GST files in, GSTR-1 numbers out</h2>
+<p>Meesho gives you one long list of orders. The GST portal asks for totals. Add your monthly GST report and see each total next to the table it belongs in.</p>
+{checks(["Returns are taken off for you", "Points out GST rates that look wrong", "Files stay on your device"])}
+<div class="hero-btns"><a class="btn" href="meesho-gst-return.html">Prepare my GST numbers</a><a class="btn ghost" href="how-to-file-gstr-1-for-meesho-sales.html">Read the GSTR-1 guide</a></div></div>
+<div class="gb-art reveal"><p class="gb-cap"><b>November 2026</b><span>Example, made-up numbers</span></p>
+<ul>{"".join(f"<li><b>{a}</b><span>{b}</span><em>{c}</em></li>" for a, b, c in GST_ROWS)}</ul></div>
+</div></div></section>"""
+home_main = f"""{GLANCE_HTML}<section class="sec" id="tools" style="padding-top:0"><div class="wrap center"><span class="tag">What you can do</span><h2 class="h2 reveal">From packing day to GST day</h2>
+<p class="lead reveal">Pick the job in front of you. The label, profit, GST and tracking tools need no sign-in.</p>
 {tool_cards([("cut","Label Cropper","Crop the blank area under each label and invoice. Everything else stays exactly as it is.","labels.html","Crop my labels"),
  ("truck","Pickup Sorting","Groups Meesho labels by courier partner, then by SKU from Z to A. Download one PDF per courier for handover.","labels.html","Sort by courier"),
  ("sort","SKU Sorting","Puts every label in SKU order from Z to A. Variants of one product, like 1S and 1A, stay together.","labels.html","Sort by SKU"),
  ("chart","Profit Calculator","See what you really keep on a Meesho order after GST, shipping, ads and returns, and the price to set.","meesho-profit-calculator.html","Calculate my profit"),
+ ("receipt","GST Return Helper","Add your monthly Meesho GST files and get GSTR-1 and GSTR-3B numbers after returns, with a check on your GST rates.","meesho-gst-return.html","Prepare my GST numbers"),
  ("truck","Courier Tracking","Check where a Delhivery, Valmo, Shadowfax, Shiprocket or India Post parcel is with its tracking number. Paste several at once.","courier-tracking.html","Track a parcel"),
- ("edit","Seller Guides","Step by step guides on cropping and sorting labels, thermal printing and packing day.","blog.html","Read the guides"),
  ("chat","AI Assistant","Ask in plain words. It checks your parcels, works out your profit and the right price, and answers label questions. Sign in with Google to chat.","assistant.html","Ask the assistant")])}</div></section>
+{GST_BAND}
 <section class="sec" style="background:var(--soft)" id="crop-guides"><div class="wrap center"><span class="tag">Label crop for every marketplace</span><h2 class="h2 reveal">Crop labels from Meesho, Flipkart and Amazon</h2>
 <p class="lead reveal">Cropping works on any label PDF. Pick your marketplace for a short guide.</p>
 {tool_cards([("cut","Meesho label crop","Remove the empty space under Meesho labels and invoices, then sort by courier and SKU.","meesho-label-crop.html","Meesho label crop"),
@@ -544,10 +572,10 @@ home_main = f"""{GLANCE_HTML}<section class="sec" id="tools" style="padding-top:
 <section class="sec" id="how" style="background:var(--soft)"><div class="wrap center"><span class="tag">How it works</span><h2 class="h2 reveal">Four simple steps</h2>
 <div class="steps">{"".join(f'<div class="step reveal"><h4>{t}</h4><p>{d}</p></div>' for t,d in [("Upload","Add your label PDFs. One big file or many small ones both work."),("Choose","Crop empty space, or sort Meesho labels by courier or by SKU."),("Check","See the print order in a clear table before you print anything."),("Download","Get one PDF, or one PDF per courier partner.")])}</div></div></section>
 <section class="sec"><div class="wrap center"><span class="tag">Private and secure</span><h2 class="h2 reveal">Your labels stay yours</h2>
-<p class="lead reveal">Cropping and sorting run right in your browser, so results are instant. A copy of the PDFs you upload is stored securely and is never shown to other people.</p>
+<p class="lead reveal">Cropping and sorting run right in your browser, so results are instant. A copy of the PDFs you upload is stored securely and is never shown to other people. GST files are read on your device and never uploaded.</p>
 <div class="stats">{"".join(f'<div class="stat reveal"><b>{n}</b><span>{l}</span></div>' for n,l in [("Instant","results, processed in your browser"),("~2,000","labels sorted in one go in our test"),("Z–A","SKU order, variants kept together"),("1 click","to download a PDF for each courier")])}</div></div></section>
-<section class="sec" style="background:var(--soft)"><div class="wrap center"><span class="tag">From the blog</span><h2 class="h2 reveal">Label and packing guides</h2>
-{blog_cards(["how-to-crop-meesho-labels","sort-meesho-labels-by-courier","thermal-printer-label-size-4x6"])}<p style="margin-top:34px"><a class="btn ghost" href="blog.html">All guides</a></p></div></section>
+<section class="sec" style="background:var(--soft)"><div class="wrap center"><span class="tag">From the blog</span><h2 class="h2 reveal">Guides for labels, packing and GST</h2>
+{blog_cards(["how-to-file-gstr-1-for-meesho-sales","how-to-crop-meesho-labels","sort-meesho-labels-by-courier"])}<p style="margin-top:34px"><a class="btn ghost" href="blog.html">All guides</a></p></div></section>
 <section class="sec" id="faq"><div class="wrap center"><span class="tag">Questions</span><h2 class="h2 reveal">Good to know</h2>{faq_html(HOME_FAQ)}</div></section>
 <section class="cta" id="cta"><div class="wrap"><div class="cta-box cta-plain reveal"><h2>Ready for packing day?</h2><p>Upload your labels and get a cropped or sorted, ready-to-print PDF in seconds.</p><div class="cta-btns"><a class="btn" href="labels.html">Crop my labels</a><a class="btn ghost-w" href="assistant.html">Ask the AI assistant</a></div></div></div></section>"""
 APP_LD = {
@@ -568,7 +596,7 @@ ORG_LD = {
     "url": SITE_URL + "/",
     "logo": SITE_URL + "/logo-mark.svg",
     "email": "teamsellerone@gmail.com",
-    "description": "SellerOne builds free, simple tools for online sellers in India: a label cropper and sorter, a profit calculator, courier tracking and an AI selling assistant.",
+    "description": "SellerOne builds free, simple tools for online sellers in India: a label cropper and sorter, a profit calculator, a Meesho GST return helper, courier tracking and an AI selling assistant.",
     "areaServed": "IN",
     "knowsLanguage": "en-IN",
     "sameAs": ["https://github.com/omjasoliya/sellerone"],
@@ -580,6 +608,27 @@ SITE_LD = {
     "url": SITE_URL + "/",
     "inLanguage": "en-IN",
 }
+TOOLS_LD = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "SellerOne tools",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": i + 1,
+            "item": {
+                "@type": "WebApplication",
+                "name": "SellerOne " + name,
+                "url": url_for(href),
+                "description": what,
+                "applicationCategory": "BusinessApplication",
+                "operatingSystem": "Any (web browser)",
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+            },
+        }
+        for i, (href, name, what, _) in enumerate(g for g in GLANCE if g[0] != "app.html")
+    ],
+}
 page(
     "index.html",
     "Label tools for online sellers",
@@ -590,7 +639,7 @@ page(
         "title": "Label Cropper for Meesho, Flipkart & Amazon | SellerOne",
         "desc": "Free label cropper: remove blank space from Meesho, Flipkart and Amazon label PDFs and sort Meesho labels by courier and SKU. Works in your browser.",
         "priority": "1.0",
-        "ld": [ORG_LD, SITE_LD, APP_LD, faq_ld(HOME_FAQ)],
+        "ld": [ORG_LD, SITE_LD, APP_LD, TOOLS_LD, faq_ld(HOME_FAQ)],
     },
 )
 
@@ -665,7 +714,7 @@ for L in seo_landings.LANDINGS:
     )
 
 # ---------------------------------------------------------------- BLOG
-bl_hero = '<div class="page-hero"><span class="tag">Blog</span><h1>Label and packing guides for <em>online sellers</em></h1><p>Practical, step by step guides on cropping and sorting shipping labels, thermal printing and packing day routines.</p></div>'
+bl_hero = '<div class="page-hero"><span class="tag">Blog</span><h1>Simple guides for <em>online sellers</em></h1><p>Step by step guides on cropping and sorting shipping labels, thermal printing, packing day, profit and Meesho GST returns.</p></div>'
 bl_main = f'<section class="sec" style="padding-top:20px"><div class="wrap center">{blog_cards([x["slug"] for x in seo_articles.ARTICLES])}</div></section>'
 page(
     "blog.html",
@@ -674,8 +723,8 @@ page(
     bl_hero,
     bl_main,
     seo={
-        "title": "Seller Guides: Label Crop, Sorting & Packing | SellerOne",
-        "desc": "Step by step guides for online sellers: crop Meesho, Flipkart and Amazon labels, sort by courier and SKU, print on thermal printers and pack faster.",
+        "title": "Seller Guides: Labels, Packing, Profit & GST | SellerOne",
+        "desc": "Step by step guides for online sellers: crop Meesho, Flipkart and Amazon labels, sort by courier and SKU, count your profit and file GSTR-1 for Meesho.",
         "priority": "0.8",
         "ld": [crumbs_ld([("Home", "/"), ("Blog", "/blog")])],
     },
@@ -694,8 +743,9 @@ for A in seo_articles.ARTICLES:
         if land
         else ""
     )
+    ct, cp, cb, ch = A.get("cta") or ("Try it on your own labels", "Crop and sort your label PDFs in your browser. No sign-up.", "Open the label tools", "labels.html")
     main = f"""<section class="legal"><div class="wrap legal-wrap">{crumbs_html([("Home","index.html"),("Blog","blog.html"),(A["h1"],None)])}{A["body"]}
-<div class="acta"><h3>Try it on your own labels</h3><p>Crop and sort your label PDFs in your browser. No sign-up.</p><a class="btn" href="labels.html">Open the label tools</a></div>{landh}</div></section>
+<div class="acta"><h3>{ct}</h3><p>{cp}</p><a class="btn" href="{ch}">{cb}</a></div>{landh}</div></section>
 <section class="sec" style="background:var(--soft)"><div class="wrap center"><span class="tag">Keep reading</span><h2 class="h2 reveal">More guides</h2>{rel}</div></section>"""
     art_ld = {
         "@context": "https://schema.org",
@@ -813,7 +863,8 @@ PC_PROSE = f"""<section class="legal pc-prose"><div class="wrap legal-wrap"><h2>
 <p>A product costs <b>₹150</b> and sells for <b>₹249</b>. Shipping is ₹55, packaging ₹6, GST is 5%, and 15% of orders come back. A delivered order earns about <b>{_m(_ex["delivered"])}</b>, a returned order loses about <b>{_m(_ex["returned_loss"])}</b>, so the average profit is <b>{_m(_ex["profit"])}</b> per order, a margin of <b>{_ex["margin"]:.1f}%</b>. The most returns this seller can take before making no money is <b>{_ex["breakeven_returns"]:.1f}%</b>. To reach a 15% margin they would need to sell at about <b>{_m(_exp)}</b>.</p>
 <h2>Ways to improve your profit</h2>
 <ul><li><b>Lower your returns.</b> Returns are usually the biggest hidden cost. Accurate photos, sizes and descriptions help.</li><li><b>Check your price.</b> Use the target margin box to see the price you need, then compare it with competitors.</li><li><b>Watch your ads.</b> Ad spend per order comes straight out of profit.</li><li><b>Cut packaging cost</b> without risking damage.</li></ul>
-<p>Want a step by step guide? Read <a href="how-to-calculate-profit-on-meesho.html">how to calculate profit on Meesho</a>. Preparing parcels? Try the <a href="labels.html">label cropper and sorter</a>.</p></div></section>
+<p>Want a step by step guide? Read <a href="how-to-calculate-profit-on-meesho.html">how to calculate profit on Meesho</a>. Preparing parcels? Try the <a href="labels.html">label cropper and sorter</a>.</p>
+<p>Filing GST for these orders? The <a href="meesho-gst-return.html">Meesho GST return helper</a> turns your monthly GST report into GSTR-1 and GSTR-3B numbers.</p></div></section>
 <section class="sec" style="background:var(--soft)"><div class="wrap center"><span class="tag">Questions</span><h2 class="h2 reveal">Profit calculator: common questions</h2>{faq_html(PC_FAQ)}</div></section>"""
 page(
     "meesho-profit-calculator.html",
@@ -840,6 +891,146 @@ page(
             },
             crumbs_ld([("Home", "/"), ("Meesho profit calculator", "/meesho-profit-calculator")]),
             faq_ld(PC_FAQ),
+        ],
+    },
+)
+
+# ---------------------------------------------------------------- GST RETURN HELPER (Meesho)
+GS_LOCK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+GS_UP = '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>'
+GS_HERO = """<div class="page-hero gs-hero"><span class="tag">For Meesho sellers</span><h1>Meesho GST return <em>helper</em></h1>
+<p>The SellerOne GST return helper turns your monthly Meesho GST report into the numbers for GSTR-1 and GSTR-3B, and points out mistakes before you file. It is free and needs no sign-in.</p></div>"""
+GS_MAIN = f"""<section class="gs" id="gst"><div class="gs-wrap">
+<div class="gs-start" id="gsStart">
+ <button type="button" class="gs-drop" id="gsDrop">{GS_UP}<b id="gsDropText">Drop your Meesho GST files here</b><span>or <u>choose files</u>. The .zip from Meesho works too.</span></button>
+ <input type="file" id="gsFile" accept=".xlsx,.zip" multiple hidden aria-label="Choose your Meesho GST files">
+ <ul class="gs-slots" aria-live="polite"><li id="gsSlot-sales"><i aria-hidden="true"></i><b>Sales file</b><em></em></li><li id="gsSlot-returns"><i aria-hidden="true"></i><b>Returns file</b><em></em></li></ul>
+ <p class="gs-err" id="gsErr" role="alert" hidden></p>
+ <button type="button" class="btn gs-only" id="gsOnly" hidden>I had no returns this month, continue</button>
+ <p class="gs-priv">{GS_LOCK}<span>Your files stay on this device. Nothing is uploaded or saved.</span></p>
+ <details class="gs-help"><summary>Where do I find these files?</summary><ol><li>Open the Meesho Supplier Panel and go to <b>Payments</b>.</li><li>Choose <b>Download</b>, then <b>GST Report</b>.</li><li>Pick the year and month. The report is usually ready in the first week of the next month.</li><li>Add the .zip here, or the two files inside it: tcs_sales.xlsx and tcs_sales_return.xlsx.</li></ol></details>
+ <button type="button" class="gs-link" id="gsTry">No file yet? See an example</button>
+</div>
+<div id="gsOut" hidden>
+ <p class="gs-sample" id="gsSample" hidden>This is an example with made-up numbers.</p>
+ <div class="gs-top"><div><h2 id="gsMonth" tabindex="-1"></h2><p id="gsWho"></p></div><div class="gs-btns"><button type="button" class="btn ghost" id="gsAgain">Start again</button><button type="button" class="btn" id="gsXlsx">Download Excel</button></div></div>
+ <div class="gs-sum"><div class="gs-main"><span>GST on your Meesho sales</span><b id="gsGst"></b><small>Before credit for GST you already paid</small><ul class="gs-split" id="gsSplit"></ul></div><div class="gs-mini" id="gsMini"></div></div>
+ <div class="gs-risk" id="gsRisk" hidden></div>
+ <h3 class="gs-h">Check these before you file</h3><p class="gs-lead" id="gsCheckLead"></p>
+ <ul class="gs-warn" id="gsWarn"></ul>
+ <h3 class="gs-h">Your numbers for the GST portal</h3>
+ <div class="gs-tabs" role="tablist" aria-label="GST tables"><button type="button" role="tab" id="gsTab-t7" data-tab="t7" aria-controls="gsPanel">By state (Table 7)</button><button type="button" role="tab" id="gsTab-t14" data-tab="t14" aria-controls="gsPanel">Meesho total (Table 14)</button><button type="button" role="tab" id="gsTab-t12" data-tab="t12" aria-controls="gsPanel">By product code (Table 12)</button><button type="button" role="tab" id="gsTab-t3b" data-tab="t3b" aria-controls="gsPanel">GSTR-3B</button></div>
+ <div id="gsPanel" role="tabpanel"></div>
+ <div class="gs-end"><div><h3 class="gs-h">Still needed before you file</h3><ul class="gs-todo" id="gsTodo"></ul></div><div><h3 class="gs-h">If you file every month</h3><ul class="gs-due" id="gsDue"></ul></div></div>
+ <p class="gs-fine">This tool prepares numbers. It does not file your return and is not tax advice. Confirm rates and totals with your CA or on the GST portal. The rate list includes changes up to 1 November 2026.</p>
+</div></div></section>"""
+GS_FAQ = [
+    (
+        "Does SellerOne file my GST return?",
+        "No. It prepares the numbers and points out possible mistakes. You enter them on the GST portal, or give the Excel file to your CA.",
+    ),
+    (
+        "Are my files uploaded?",
+        "No. The files are read inside your browser and stay on your device. Close the page and nothing is kept.",
+    ),
+    (
+        "Which files do I need from Meesho?",
+        "The monthly GST report from the Meesho Supplier Panel. It has a sales file (tcs_sales.xlsx) and a returns file (tcs_sales_return.xlsx). You can also add the .zip as it is.",
+    ),
+    (
+        "Which GSTR-1 tables do Meesho sales go in?",
+        "Sales to customers go in Table 7 by state, the product code summary in Table 12 and your total through Meesho in Table 14. Table 13 needs your invoice numbers, which are not in the Meesho GST report.",
+    ),
+    (
+        "Do I pay tax twice if the same sales are in Table 7 and Table 14?",
+        "No. Table 14 only tells the GST department how much you sold through Meesho. The portal does not add it to your total tax.",
+    ),
+    (
+        "How are returned orders handled?",
+        "Returns are taken off sales in the month they came back, by state, product code and rate. Your tables show the amount after returns.",
+    ),
+    (
+        "How does it check GST rates?",
+        "It compares the rate in your file with the official GST rate list for that product code. Some codes have more than one rate, so read what each rate covers and confirm with your CA.",
+    ),
+    (
+        "When are GSTR-1 and GSTR-3B due?",
+        "For monthly filers, GSTR-1 is due on the 11th and GSTR-3B on the 20th of the next month. For quarterly filers, GSTR-1 is due on the 13th and GSTR-3B on the 22nd or 24th after the quarter ends, depending on your state. The government sometimes extends these dates.",
+    ),
+    (
+        "Does it work for Flipkart or Amazon?",
+        "Not yet. This version reads Meesho files only. Add your other sales to the same return yourself.",
+    ),
+]
+GS_FACTS = [
+    ("What it does", "Adds up a month of Meesho orders, takes off returns and lays out the totals for the GST portal"),
+    ("Who it is for", "Meesho sellers in India with a GSTIN"),
+    ("Files it reads", "The monthly Meesho GST report: the .zip, or tcs_sales.xlsx and tcs_sales_return.xlsx"),
+    ("Numbers you get", "GSTR-1 Tables 7, 12 and 14, and the sales part of GSTR-3B, on screen and as an Excel file"),
+    ("Mistakes it looks for", "Unusual GST rates, the same order twice, files from different months, sums that do not match"),
+    ("Price and sign-in", "Free, no sign-in"),
+    ("Your files", "Read on your device, never uploaded"),
+    ("What it does not do", "File the return, or replace advice from your CA"),
+]
+GS_TABLES = [
+    ("GSTR-1, Table 7", "Sales to customers, by state and GST rate, after returns", "Meesho sales and returns files"),
+    ("GSTR-1, Table 12", "The same sales by product code (HSN), in the B2C tab", "Meesho sales and returns files"),
+    ("GSTR-1, Table 13", "First and last invoice number, and how many were cancelled", "Your own invoices"),
+    ("GSTR-1, Table 14", "Total sold through Meesho, with Meesho's GSTIN", "Meesho sales and returns files"),
+    ("GSTR-3B, Table 3.1(a)", "Total taxable sales and GST", "Filled from your GSTR-1"),
+    ("GSTR-3B, Table 3.2", "Sales to customers in other states", "Filled from your GSTR-1, cannot be edited"),
+]
+GS_STEPS = [
+    ("Download", "In the Meesho Supplier Panel, open Payments, then Download, then GST Report, and pick the month."),
+    ("Add the files", "Drop the .zip or the two Excel files above. They stay on your device."),
+    ("Check", "Read the warnings first, for example a product code with an unusual GST rate."),
+    ("Enter or share", "Copy each total to its table on the GST portal, or send the Excel file to your CA."),
+]
+GS_PROSE = f"""<section class="sec glance" id="about-gst"><div class="wrap center"><h2 class="h2">The GST return helper at a glance</h2>
+<p class="lead">It reads the GST report that Meesho gives its sellers each month and works out the totals the GST portal asks for.</p>
+<table class="gl-facts"><tbody>{"".join(f'<tr><th scope="row">{k}</th><td>{v}</td></tr>' for k, v in GS_FACTS)}</tbody></table></div></section>
+<section class="sec" style="background:var(--soft)"><div class="wrap center"><span class="tag">How it works</span><h2 class="h2">From Meesho files to GSTR-1 in four steps</h2>
+<div class="steps">{"".join(f'<div class="step"><h4>{t}</h4><p>{d}</p></div>' for t, d in GS_STEPS)}</div></div></section>
+<section class="sec glance"><div class="wrap center"><span class="tag">GST portal</span><h2 class="h2">Where each number goes</h2>
+<p class="lead">Meesho sales to customers appear in three GSTR-1 tables. Table 14 repeats your Table 7 sales so the department can match them. The portal does not count the tax twice.</p>
+<table><thead><tr><th scope="col">Table</th><th scope="col">What goes in</th><th scope="col">Where it comes from</th></tr></thead><tbody>{"".join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>' for a, b, c in GS_TABLES)}</tbody></table>
+<p class="gl-more"><a href="how-to-file-gstr-1-for-meesho-sales.html">Read the step by step GSTR-1 guide</a></p></div></section>
+<section class="legal gs-prose"><div class="wrap legal-wrap"><h2>Why check before you file</h2>
+<p>The GST portal fills Table 3.2 of GSTR-3B from your GSTR-1, and since the November 2025 return you cannot edit it there. A mistake in GSTR-1 has to be corrected with GSTR-1A before you file GSTR-3B, or in a later GSTR-1.</p>
+<h2>How do I use the tax Meesho held back?</h2>
+<p>Meesho pays 0.5% of your net sales to the government for you. This is called TCS. On the GST portal, open <b>Services</b>, then <b>Returns</b>, then <b>TDS and TCS credit received</b>, accept the record and file it. The amount then goes to your cash ledger and you can use it to pay GST.</p>
+<h2>Sources</h2><p>Checked on {pretty(seo_articles.GST_CHECKED)}. Rules and dates can change, so confirm anything important on the GST portal.</p>{seo_articles.gst_sources()}
+<p>Pricing a product? The <a href="meesho-profit-calculator.html">Meesho profit calculator</a> shows what you keep after GST, shipping and returns.</p></div></section>
+<section class="sec" style="background:var(--soft)"><div class="wrap center"><span class="tag">Questions</span><h2 class="h2">GST helper: common questions</h2>{faq_html(GS_FAQ)}</div></section>
+<section class="sec"><div class="wrap center"><span class="tag">Keep reading</span><h2 class="h2">Related guides</h2>{blog_cards(["how-to-file-gstr-1-for-meesho-sales","how-to-calculate-profit-on-meesho","packing-day-checklist-for-online-sellers"]).replace(" reveal", "")}</div></section>
+<section class="cta"><div class="wrap"><div class="cta-box cta-plain"><h2>Get this month's numbers</h2><p>Add your Meesho GST files, or try it first with example numbers.</p><a class="btn" href="#gst">Add my GST files</a></div></div></section>"""
+page(
+    "meesho-gst-return.html",
+    "Meesho GST return helper",
+    "meesho-gst-return.html",
+    GS_HERO,
+    GS_MAIN + GS_PROSE,
+    '<link rel="stylesheet" href="gst.css">',
+    '<script src="gst.js"></script>',
+    seo={
+        "title": "Meesho GST Report to GSTR-1 Numbers, Free | SellerOne",
+        "desc": "Turn your Meesho GST report into GSTR-1 and GSTR-3B numbers: state-wise, HSN and Table 14 totals after returns, with a GST rate check. Free, in your browser.",
+        "priority": "0.9",
+        "ld": [
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "SellerOne Meesho GST return helper",
+                "url": SITE_URL + "/meesho-gst-return",
+                "description": "Turns the monthly Meesho GST report into GSTR-1 and GSTR-3B numbers after returns, and checks GST rates. Files are read on the device and never uploaded.",
+                "featureList": [strip_tags(v) for k, v in GS_FACTS if k in ("Numbers you get", "Mistakes it looks for")],
+                "applicationCategory": "BusinessApplication",
+                "operatingSystem": "Any (web browser)",
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+                "inLanguage": "en-IN",
+            },
+            crumbs_ld([("Home", "/"), ("Meesho GST return helper", "/meesho-gst-return")]),
+            faq_ld(GS_FAQ),
         ],
     },
 )
@@ -1061,7 +1252,7 @@ LEGAL_DESC = {
     "privacy.html": "How SellerOne handles your data: the PDF files you add to the label tools, how they are stored, cookies, advertising and your rights.",
     "terms.html": "The terms for using SellerOne's label cropper and sorting tools, including your responsibilities and our limits of liability.",
     "disclaimer.html": "SellerOne is independent and not affiliated with Meesho, Flipkart, Amazon or any courier. Read what our tools do and do not guarantee.",
-    "about.html": "SellerOne builds simple tools for online sellers in India: a label cropper, courier and SKU label sorting, and competitor price comparison.",
+    "about.html": "SellerOne is a free website for online sellers in India: label cropping and sorting, profit calculator, Meesho GST return helper, courier tracking and AI tools.",
     "credits.html": "Thank you to the tools and teams behind SellerOne: Vercel, TokenHarbor, Groq, Supabase, Lightpanda and more, with links so you can try them too.",
     "contact.html": "Contact the SellerOne team with questions, feedback, a problem with a file, or a request to delete your data.",
 }
@@ -1448,7 +1639,7 @@ open(os.path.join(OUT, "site.webmanifest"), "w").write(
         {
             "name": "SellerOne",
             "short_name": "SellerOne",
-            "description": "Free tools for online sellers in India: label cropper, profit calculator, courier tracking and an AI assistant.",
+            "description": "Free tools for online sellers in India: label cropper, profit calculator, Meesho GST return helper, courier tracking and an AI assistant.",
             "start_url": "/",
             "display": "browser",
             "background_color": "#ffffff",
@@ -1478,15 +1669,15 @@ def _line(f):
     t, d = PAGEMETA[f]
     return f"- [{t}]({url_for(f)}): {d}"
 
-_tools = ["labels.html", "meesho-label-crop.html", "flipkart-label-crop.html", "amazon-label-crop.html", "label-cropper.html", "meesho-profit-calculator.html", "ai-listing-writer.html", "courier-tracking.html", "app.html", "assistant.html"]
+_tools = ["labels.html", "meesho-label-crop.html", "flipkart-label-crop.html", "amazon-label-crop.html", "label-cropper.html", "meesho-profit-calculator.html", "meesho-gst-return.html", "ai-listing-writer.html", "courier-tracking.html", "app.html", "assistant.html"]
 _guides = [A["slug"] + ".html" for A in seo_articles.ARTICLES]
 _about = ["about.html", "contact.html", "privacy.html", "terms.html", "disclaimer.html", "credits.html"]
 _intro = (
     "# SellerOne\n\n"
     "> SellerOne is a free website with simple tools for online sellers in India (Meesho, Flipkart, Amazon). "
-    "It crops shipping label PDFs, sorts Meesho labels by courier and SKU, works out profit per order, tracks courier parcels, "
+    "It crops shipping label PDFs, sorts Meesho labels by courier and SKU, works out profit per order, turns Meesho GST reports into GSTR-1 and GSTR-3B numbers, tracks courier parcels, "
     "and has an AI selling assistant that can also read a sales file (CSV, Excel or JSON) and say where to focus. "
-    "Label PDFs are trimmed and sorted in the browser, and sales files for the assistant are read on the device with only a short summary of numbers sent. SellerOne is independent and not affiliated with any marketplace or courier.\n\n"
+    "Label PDFs are trimmed and sorted in the browser, and sales files for the assistant are read on the device with only a short summary of numbers sent. Meesho GST files are read on the device and never uploaded; the tool prepares numbers and does not file returns. SellerOne is independent and not affiliated with any marketplace or courier.\n\n"
 )
 _sec = lambda h, fs: f"## {h}\n\n" + "\n".join(_line(f) for f in fs if f in PAGEMETA) + "\n\n"
 open(os.path.join(OUT, "llms.txt"), "w").write(
@@ -1494,15 +1685,29 @@ open(os.path.join(OUT, "llms.txt"), "w").write(
     + f"\n- [Full text of the main pages for AI assistants]({SITE_URL}/llms-full.txt)\n"
 )
 
+def _md_table(m):
+    """An HTML table as a Markdown table, so AI assistants keep the rows and columns."""
+    rows = [
+        [strip_tags(c).replace("|", "/") for c in _re.findall(r"(?is)<t[hd][^>]*>(.*?)</t[hd]>", r)]
+        for r in _re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", m.group(0))
+    ]
+    if "<thead" not in m.group(0):
+        rows.insert(0, ["", ""])
+    rows.insert(1, ["---"] * len(rows[0]))
+    return "<p></p>" + "\x01".join("| " + " | ".join(r) + " |" for r in rows) + "<p></p>"
+
+
 def _plain(h):
     h = _re.sub(r"(?is)<(script|style|svg|nav|header|footer)[^>]*>.*?</\1>", " ", h)
+    h = _re.sub(r"(?is)<table[^>]*>.*?</table>", _md_table, h)
+    h = _re.sub(r'(?is)<a [^>]*href="(https?://[^"]+)"[^>]*>(.*?)</a>', r"[\2](\1)", h)
     h = _re.sub(r"(?i)</(p|li|h[1-6]|div|section|tr)>", "\n", h)
     t = _re.sub(r"<[^>]+>", " ", h)
     t = t.replace("&amp;", "&").replace("&middot;", "-").replace("&nbsp;", " ").replace("&#39;", "'").replace("&quot;", '"')
-    t = _re.sub(r" +([.,;:!?])", r"\1", _re.sub(r"[ \t]+", " ", t))
-    return _re.sub(r"\n\s*", "\n\n", t).strip()
+    t = _re.sub(r" +([.,;:!?])(?=\s|$)", r"\1", _re.sub(r"[ \t]+", " ", t))
+    return _re.sub(r"\n\s*", "\n\n", t).strip().replace("\x01", "\n")
 
-_TOOL_UI = {"ai-listing-writer.html", "labels.html", "courier-tracking.html", "meesho-profit-calculator.html", "app.html", "assistant.html"}
+_TOOL_UI = {"meesho-gst-return.html", "ai-listing-writer.html", "labels.html", "courier-tracking.html", "meesho-profit-calculator.html", "app.html", "assistant.html"}
 _full = [_intro.rstrip() + "\n"]
 for f in _tools + _guides + ["about.html"]:
     if f not in PAGEMETA:
@@ -1510,8 +1715,10 @@ for f in _tools + _guides + ["about.html"]:
     m = _re.search(r"<main[^>]*>(.*?)</main>", open(os.path.join(OUT, f)).read(), _re.S) or _re.search(
         r"<body[^>]*>(.*)</body>", open(os.path.join(OUT, f)).read(), _re.S
     )
-    body = _plain(m.group(1))[:6000]
-    if f in _TOOL_UI:
+    body = _plain(m.group(1))[:9000]
+    if f == "meesho-gst-return.html":
+        body = PAGEMETA[f][1] + "\n\n" + _plain(GS_PROSE.split('<span class="tag">Keep reading</span>')[0])
+    elif f in _TOOL_UI:
         body = PAGEMETA[f][1]  # interactive pages: the description reads better than the widget text
     _full.append(f"\n---\n\n# {PAGEMETA[f][0]}\nURL: {url_for(f)}\n\n{body}\n")
 open(os.path.join(OUT, "llms-full.txt"), "w").write("".join(_full))
@@ -1551,6 +1758,6 @@ NF_MAIN = f"""<section class="sec"><div class="wrap center"><h2 class="h2">What 
  ("chart","Profit Calculator","See what you keep on every order.","meesho-profit-calculator.html","Calculate my profit"),
  ("truck","Courier Tracking","Check where your parcels are.","courier-tracking.html","Track a parcel"),
  ("edit","AI Listing Writer","Write product titles and descriptions.","ai-listing-writer.html","Write a listing"),
- ("chat","Ask SellerOne AI","Ask about parcels, profit and labels.","assistant.html","Ask the assistant"),
+ ("receipt","GST Return Helper","Turn Meesho GST files into GSTR-1 numbers.","meesho-gst-return.html","Prepare my GST numbers"),
  ("search","Competitor Analyzer","See what other sellers charge.","app.html","Compare prices")]).replace(" reveal", "")}</div></section>"""
 page("404.html", "Page not found", "", NF_HERO, NF_MAIN, '<base href="/">', seo={"noindex": True, "no_canonical": True})

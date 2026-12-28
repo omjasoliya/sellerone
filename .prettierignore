@@ -9,3 +9,4 @@ site/robots.txt
 server/output/
 server/lightpanda-bin/
 *.min.js
+site/gst-rates.js
