@@ -106,6 +106,7 @@
       return error(e.message);
     }
     draw();
+    vid.pause();
     $('#gsStart').hidden = true;
     $('#gsOut').hidden = false;
     var y = $('#gsOut').getBoundingClientRect().top + window.scrollY - 24;
@@ -429,5 +430,133 @@
       n.click();
     };
   });
+
+  /* ---------- how-to video: own buttons, the step being shown is marked, a click on a step jumps to it ---------- */
+  var vid = $('#gsVid'),
+    box = $('#gsVbox'),
+    big = $('#gsPlay'),
+    seek = $('#gsSeek'),
+    toggle = $('#gsToggle'),
+    full = $('#gsFull'),
+    note = $('#gsVidNote').textContent,
+    LEN = +seek.max,
+    steps = Array.from(document.querySelectorAll('.gs-step')),
+    goal = null; // a moment chosen before the video has loaded
+  function clock(t) {
+    return '0:' + String(Math.floor(t)).padStart(2, '0');
+  }
+  function drawVideo() {
+    var t = goal == null ? vid.currentTime : goal,
+      now = -1;
+    seek.value = t;
+    seek.style.setProperty('--p', Math.min(1, t / LEN));
+    seek.setAttribute('aria-valuetext', clock(t) + ' of ' + clock(LEN));
+    $('#gsTime').textContent = clock(t) + ' / ' + clock(LEN);
+    box.classList.toggle('playing', !vid.paused);
+    toggle.setAttribute('aria-label', vid.paused ? 'Play' : 'Pause');
+    if (big.hidden || t)
+      steps.forEach(function (b, i) {
+        if (t >= +b.dataset.t) now = i;
+      });
+    steps.forEach(function (b, i) {
+      b.classList.toggle('on', i === now);
+      if (i === now) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+    });
+  }
+  function follow() {
+    drawVideo();
+    if (!vid.paused) requestAnimationFrame(follow);
+  }
+  function start() {
+    if (vid.error) vid.load();
+    $('#gsVidNote').textContent = note;
+    big.hidden = true;
+    var p = vid.play();
+    if (p) p.catch(function () {}); // the visitor can still press play
+  }
+  function jump(t) {
+    t = Math.min(LEN - 0.1, Math.max(0, t));
+    if (vid.readyState) {
+      big.hidden = true;
+      vid.currentTime = t;
+    } else {
+      goal = t;
+      start();
+    }
+    drawVideo();
+  }
+  function flip() {
+    if (vid.paused) start();
+    else vid.pause();
+  }
+  if (matchMedia('(max-width: 700px)').matches) vid.src = vid.dataset.phone; // taller picture, so the words stay readable
+  vid.controls = false;
+  big.hidden = false;
+  $('#gsBar').hidden = false;
+  big.onclick = function () {
+    start();
+    toggle.focus({ preventScroll: true });
+  };
+  vid.onclick = toggle.onclick = flip;
+  $('#gsBack').onclick = function () {
+    jump(vid.currentTime - 5);
+  };
+  $('#gsNext').onclick = function () {
+    jump(vid.currentTime + 5);
+  };
+  seek.oninput = function () {
+    jump(+seek.value);
+  };
+  seek.onkeydown = function (e) {
+    var by = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    jump(vid.currentTime + by);
+  };
+  steps.forEach(function (b) {
+    b.onclick = function () {
+      jump(+b.dataset.t + 0.05);
+      start();
+      box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+  });
+  full.onclick = function () {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (box.requestFullscreen) box.requestFullscreen();
+    else if (vid.webkitEnterFullscreen) vid.webkitEnterFullscreen(); // iPhone
+  };
+  document.addEventListener('fullscreenchange', function () {
+    full.setAttribute('aria-label', document.fullscreenElement ? 'Close full screen' : 'Full screen');
+  });
+  vid.addEventListener('loadedmetadata', function () {
+    if (goal != null) vid.currentTime = goal;
+    goal = null;
+  });
+  if (window.IntersectionObserver)
+    new IntersectionObserver(function (e) {
+      document.body.classList.toggle('gs-watching', e[0].isIntersecting);
+    }).observe($('#gsBar'));
+  vid.addEventListener('play', follow);
+  ['pause', 'seeked'].forEach(function (n) {
+    vid.addEventListener(n, drawVideo);
+  });
+  ['waiting', 'playing', 'pause', 'error'].forEach(function (n) {
+    vid.addEventListener(n, function () {
+      box.classList.toggle('wait', n === 'waiting');
+    });
+  });
+  vid.addEventListener('ended', function () {
+    big.classList.add('again');
+    big.setAttribute('aria-label', 'Watch again');
+    big.hidden = false;
+  });
+  vid.addEventListener('error', function () {
+    goal = null;
+    big.hidden = false;
+    drawVideo();
+    $('#gsVidNote').textContent = 'The video could not load. Check your internet and press play again.';
+  });
+
   drawSlots();
 })();

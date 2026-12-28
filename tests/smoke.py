@@ -88,6 +88,10 @@ def main():
             check(pg.inner_text("#resProfit") != before, "profit calculator updates when the price changes")
 
             pg.goto(f"{BASE}/meesho-gst-return.html", wait_until="domcontentloaded")
+            pg.click(".gs-step >> nth=2")
+            shown = pg.is_visible("#gsToggle") and pg.inner_text("#gsTime").startswith("0:14")
+            film = pg.request.get(f"{BASE}/meesho-gst-report-steps.mp4", headers={"Range": "bytes=0-99"})
+            check(shown and film.status == 206 and len(film.body()) == 100, "GST how-to video opens at a chosen step")
             pg.click("#gsTry")
             pg.wait_for_selector("#gsOut:not([hidden])", timeout=10000)
             check("2,389" in pg.inner_text("#gsGst"), "GST return helper shows the example's numbers")

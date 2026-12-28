@@ -56,7 +56,7 @@ ARTICLES = [
 <tr><th scope="row">Table 13</th><td>First and last invoice number, and how many were cancelled</td><td>Your invoices</td></tr>
 <tr><th scope="row">Table 14</th><td>Total sold through Meesho, with Meesho's GSTIN</td><td>Meesho GST report</td></tr></tbody></table></div>
 <h2>Step 1: Download the Meesho GST report</h2>
-<p>In the Meesho Supplier Panel, open <b>Payments</b>, then <b>Download</b>, then <b>GST Report</b>, and pick the year and month. The report is usually ready in the first week of the next month. You get a .zip with two Excel files: <b>tcs_sales.xlsx</b> for sales and <b>tcs_sales_return.xlsx</b> for returns.</p>
+<p>In the Meesho Supplier Panel, open <b>Payments</b>, then <b>Download</b>, then <b>GST Report</b>, then pick the year and tick one month. The year box starts on 2022, so change it first. The report is usually ready by the 8th of the next month. A <a href="meesho-gst-return.html#files">short video</a> shows each click. You get a .zip with two Excel files: <b>tcs_sales.xlsx</b> for sales and <b>tcs_sales_return.xlsx</b> for returns.</p>
 <h2>Step 2: Take returns off sales</h2>
 <p>Add up the taxable value and tax in the sales file, then subtract the returns file. Do this for each customer state and GST rate, because Table 7 asks for them that way. A return counts in the month it came back, even if you sold the item earlier.</p>
 <h2>Step 3: Fill Table 7 with sales by state</h2>

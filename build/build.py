@@ -900,6 +900,45 @@ GS_LOCK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="c
 GS_UP = '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>'
 GS_HERO = """<div class="page-hero gs-hero"><span class="tag">For Meesho sellers</span><h1>Meesho GST return <em>helper</em></h1>
 <p>The SellerOne GST return helper turns your monthly Meesho GST report into the numbers for GSTR-1 and GSTR-3B, and points out mistakes before you file. It is free and needs no sign-in.</p></div>"""
+GS_I = '<svg class="{}" width="22" height="22" viewBox="0 0 24 24" {} aria-hidden="true">{}</svg>'
+GS_I_LINE = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
+GS_I_5 = '<text x="12" y="15.4" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" stroke="none">5</text>'
+GS_I_PLAY = GS_I.format(
+    "i-play", 'fill="currentColor"', '<path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"/>'
+)
+GS_I_PAUSE = GS_I.format(
+    "i-pause",
+    'fill="currentColor"',
+    '<rect x="5.5" y="4" width="4.6" height="16" rx="1.4"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.4"/>',
+)
+GS_I_BACK = GS_I.format(
+    "i-back", GS_I_LINE, '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>' + GS_I_5
+)
+GS_I_AGAIN = GS_I.format(
+    "i-again", GS_I_LINE, '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'
+)
+GS_I_NEXT = GS_I.format(
+    "i-next", GS_I_LINE, '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>' + GS_I_5
+)
+GS_I_FULL = GS_I.format(
+    "i-full",
+    GS_I_LINE,
+    '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+)
+# Where to find the files: words, and the second each step starts in the video (meesho-gst-report-steps.mp4)
+GS_FIND = [
+    ("Open the Meesho Supplier Panel and go to <b>Payments</b>.", 0),
+    ("Choose <b>Download</b>, then <b>GST Report</b>.", 5.4),
+    (
+        "Pick the year, tick one month and choose <b>Download</b>. The report is usually ready by the 8th of the next month.",
+        14.8,
+    ),
+    ("Add the .zip here, or the two files inside it: tcs_sales.xlsx and tcs_sales_return.xlsx.", 33.4),
+]
+GS_FIND_HTML = "".join(
+    f'<li><button type="button" class="gs-step" data-t="{t}"><span>{w}</span><small><span class="sr">Play from </span>0:{int(t):02d}</small></button></li>'
+    for w, t in GS_FIND
+)
 GS_MAIN = f"""<section class="gs" id="gst"><div class="gs-wrap">
 <div class="gs-start" id="gsStart">
  <button type="button" class="gs-drop" id="gsDrop">{GS_UP}<b id="gsDropText">Drop your Meesho GST files here</b><span>or <u>choose files</u>. The .zip from Meesho works too.</span></button>
@@ -908,8 +947,12 @@ GS_MAIN = f"""<section class="gs" id="gst"><div class="gs-wrap">
  <p class="gs-err" id="gsErr" role="alert" hidden></p>
  <button type="button" class="btn gs-only" id="gsOnly" hidden>I had no returns this month, continue</button>
  <p class="gs-priv">{GS_LOCK}<span>Your files stay on this device. Nothing is uploaded or saved.</span></p>
- <details class="gs-help"><summary>Where do I find these files?</summary><ol><li>Open the Meesho Supplier Panel and go to <b>Payments</b>.</li><li>Choose <b>Download</b>, then <b>GST Report</b>.</li><li>Pick the year and month. The report is usually ready in the first week of the next month.</li><li>Add the .zip here, or the two files inside it: tcs_sales.xlsx and tcs_sales_return.xlsx.</li></ol></details>
  <button type="button" class="gs-link" id="gsTry">No file yet? See an example</button>
+ <div class="gs-help" id="files"><h2>Where do I find these files?</h2><p class="gs-sub">Watch the 49 second video, or pick a step to jump to it.</p>
+ <div class="gs-show"><div class="gs-vbox" id="gsVbox"><div class="gs-screen"><video id="gsVid" controls muted playsinline preload="none" width="1920" height="1080" src="meesho-gst-report-steps.mp4" data-phone="meesho-gst-report-steps-phone.mp4" aria-label="Video: how to download the GST report from the Meesho Supplier Panel and add it here" aria-describedby="gsSteps"></video><button type="button" class="gs-play" id="gsPlay" aria-label="Play the video" hidden><picture><source media="(max-width: 700px)" srcset="meesho-gst-report-steps-phone.webp"><img src="meesho-gst-report-steps.webp" width="1600" height="900" alt="" loading="lazy"></picture><i>{GS_I_PLAY}{GS_I_AGAIN}</i></button></div>
+ <div class="gs-bar" id="gsBar" role="group" aria-label="Video controls" hidden><button type="button" id="gsBack" aria-label="Back 5 seconds">{GS_I_BACK}</button><button type="button" class="gs-toggle" id="gsToggle" aria-label="Play">{GS_I_PLAY}{GS_I_PAUSE}</button><button type="button" id="gsNext" aria-label="Forward 5 seconds">{GS_I_NEXT}</button><span class="gs-time" id="gsTime">0:00 / 0:49</span><div class="gs-line"><input type="range" id="gsSeek" min="0" max="49.5" step="0.1" value="0" aria-label="Move through the video">{"".join(f'<i style="--at:{t / 49.5:.4f}"></i>' for w, t in GS_FIND if t)}</div><button type="button" id="gsFull" aria-label="Full screen">{GS_I_FULL}</button></div></div>
+ <ol class="gs-steps" id="gsSteps">{GS_FIND_HTML}</ol></div>
+ <p class="gs-note" id="gsVidNote">Real Meesho screens with private details covered. No sound needed.</p></div>
 </div>
 <div id="gsOut" hidden>
  <p class="gs-sample" id="gsSample" hidden>This is an example with made-up numbers.</p>
@@ -981,7 +1024,7 @@ GS_TABLES = [
     ("GSTR-3B, Table 3.2", "Sales to customers in other states", "Filled from your GSTR-1, cannot be edited"),
 ]
 GS_STEPS = [
-    ("Download", "In the Meesho Supplier Panel, open Payments, then Download, then GST Report, and pick the month."),
+    ("Download", "In the Meesho Supplier Panel, open Payments, then Download, then GST Report, and pick the year and month."),
     ("Add the files", "Drop the .zip or the two Excel files above. They stay on your device."),
     ("Check", "Read the warnings first, for example a product code with an unusual GST rate."),
     ("Enter or share", "Copy each total to its table on the GST portal, or send the Excel file to your CA."),
@@ -1028,6 +1071,18 @@ page(
                 "operatingSystem": "Any (web browser)",
                 "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
                 "inLanguage": "en-IN",
+            },
+            {
+                "@context": "https://schema.org",
+                "@type": "VideoObject",
+                "name": "How to download the GST report from the Meesho Supplier Panel",
+                "description": "Shows each click: open Payments, choose Download and GST Report, pick the year and month, then add the .zip to the SellerOne GST return helper to get your GSTR-1 and GSTR-3B numbers.",
+                "thumbnailUrl": SITE_URL + "/meesho-gst-report-steps.webp",
+                "contentUrl": SITE_URL + "/meesho-gst-report-steps.mp4",
+                "uploadDate": "2026-12-28T12:00:00+05:30",
+                "duration": "PT49S",
+                "inLanguage": "en-IN",
+                "transcript": " ".join(strip_tags(w) for w, t in GS_FIND),
             },
             crumbs_ld([("Home", "/"), ("Meesho GST return helper", "/meesho-gst-return")]),
             faq_ld(GS_FAQ),

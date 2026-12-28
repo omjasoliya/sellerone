@@ -13,7 +13,7 @@ import os
 WITH_ANALYZER = os.environ.get("ANALYZER") == "1"      # ANALYZER=1: ship the Analyzer page (it talks to the search server in config.js)
 skip = set() | (set() if WITH_ANALYZER else {"app.html", "tool.css", "tool.js"})
 for f in sorted([*S.glob("*"), *SH.glob("*")]):
-    if f.is_file() and f.suffix in (".html", ".css", ".js", ".svg", ".png", ".jpg", ".ico", ".woff2", ".xml", ".txt", ".webp", ".webmanifest", ".md") and f.name not in skip:
+    if f.is_file() and f.suffix in (".html", ".css", ".js", ".svg", ".png", ".jpg", ".ico", ".woff2", ".xml", ".txt", ".webp", ".mp4", ".webmanifest", ".md") and f.name not in skip:
         shutil.copy2(f, D / f.name)
 shutil.copytree(S / "vendor", D / "vendor")
 shutil.copytree(SH, D / "shared")     # the API loads shared/parcel-core.js
@@ -50,5 +50,5 @@ clean_urls = {
                                          {"key": "Link", "value": '<https://sellerone.vercel.app/llms.txt>; rel="alternate"; type="text/plain"'}]},
         {"source": "/(llms.*)\\.txt", "headers": [{"key": "Content-Type", "value": "text/plain; charset=utf-8"}, {"key": "Cache-Control", "value": "public, max-age=3600"}]},
         {"source": "/(.*)\\.md", "headers": [{"key": "Content-Type", "value": "text/markdown; charset=utf-8"}, {"key": "Cache-Control", "value": "public, max-age=3600"}]},
-        {"source": "/(.*)\\.(png|jpg|webp)", "headers": [{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}]}]}, indent=1) + "\n")
+        {"source": "/(.*)\\.(png|jpg|webp|mp4)", "headers": [{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}]}]}, indent=1) + "\n")
 print(sorted(p.name for p in D.iterdir()))

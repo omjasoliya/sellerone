@@ -21,6 +21,7 @@ SITE_DIRS = [
 TYPES = {
     ".zip": "application/zip",
     ".webp": "image/webp",
+    ".mp4": "video/mp4",
     ".html": "text/html; charset=utf-8",
     ".css": "text/css",
     ".js": "application/javascript",
@@ -175,6 +176,20 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _send_video(self, body):
+        """Browsers ask for a video in pieces; without this you cannot jump to a later moment."""
+        m = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
+        if not m or int(m.group(1)) >= len(body):
+            return self._send(200, body, "video/mp4")
+        start, end = int(m.group(1)), min(int(m.group(2) or len(body) - 1), len(body) - 1)
+        self.send_response(206)
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Range", f"bytes {start}-{end}/{len(body)}")
+        self.send_header("Content-Length", str(end - start + 1))
+        self.end_headers()
+        self.wfile.write(body[start : end + 1])
+
     def _cors(self):
         o = self.headers.get("Origin", "")
         if o in ALLOW_ORIGINS:
@@ -272,6 +287,8 @@ class H(BaseHTTPRequestHandler):
                 f = (base / name).resolve()
                 ctype = TYPES.get(f.suffix.lower())
                 if ctype and f.parent in (base, base / "vendor") and f.is_file():
+                    if ctype == "video/mp4":
+                        return self._send_video(f.read_bytes())
                     return self._send(200, f.read_bytes(), ctype)
             missing = ROOT / "site" / "404.html"  # the same "page not found" the live website shows
             if not PUBLIC and missing.is_file():
